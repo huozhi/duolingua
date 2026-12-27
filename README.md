@@ -53,3 +53,26 @@ See [dictionary sources](data/README.md) to rebuild the underlying shards.
 
 Use `pnpm install --frozen-lockfile` and `pnpm dev` for the homepage and source credits.
 Run `pnpm build` for production and `pnpm test` for dictionary format tests.
+
+## iPhone
+
+The native iPhone app uses iOS 26 or later and the same offline dictionary as the Mac app.
+Install full Xcode with iOS support and sign in to Xcode with your Apple Account.
+Connect an unlocked iPhone, trust the Mac and enable Developer Mode when prompted.
+
+From the repository root with Node.js 22.18+ or 24+ installed, run
+
+```sh
+sh scripts/install-iphone.sh
+```
+
+The first run builds the local resources and opens the project if no signing team is set.
+Select the duolingua target, open Signing & Capabilities, choose your Personal Team,
+select the iPhone as the run destination and press ⌘R. If the bundle ID is taken,
+choose a unique one and keep it for subsequent installs. Keep signing changes local.
+
+Run the script again to refresh the installation. For a command-line build without
+editing the project, set `DEVELOPMENT_TEAM` and optionally `IPHONE_BUNDLE_ID`.
+If multiple phones are connected, set `IPHONE_UDID` to the intended phone.
+The script uses Xcode automatic provisioning and installs only on the selected device.
+[Free Personal Team profiles expire after seven days](https://developer.apple.com/help/account/basics/about-your-developer-account).
