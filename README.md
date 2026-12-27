@@ -16,6 +16,21 @@ languages in macOS Language & Region settings before going offline, then choose 
 The app has no model downloader or cloud fallback. Pronunciation uses installed voices.
 Saved entries and recent lookups stay in local preferences. Clear history in the sidebar.
 
+## Install
+
+[Download the latest macOS disk image](https://github.com/huozhi/duolingua/releases/latest)
+or run this command in Terminal on an Apple silicon Mac with macOS 26 or later.
+
+```sh
+curl -fsSL https://github.com/huozhi/duolingua/releases/latest/download/install.sh | sh
+```
+
+The [installer](install.sh) downloads the latest DMG, checks its SHA-256 against the
+release manifest, verifies the app signature and installs to `~/Applications/duolingua.app`
+without sudo. Quit the app and run the same command to update. Open it with
+`open ~/Applications/duolingua.app`. Installation requires internet access.
+Dictionary lookup works offline.
+
 ## Build locally
 
 Requires the macOS 26 SDK, Swift and Node.js 22.18+ or 24+. The desktop build uses

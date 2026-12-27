@@ -18,7 +18,7 @@ export default function Home() {
             </svg>
             Download for Mac
           </a>
-          <p className={styles.note}>Apple silicon · <a href={repository + "#build-locally"}>Build the native preview</a></p>
+          <p className={styles.note}>Apple silicon · macOS 26+ · <a href={repository + "#install"}>Install via curl</a></p>
         </section>
         <WordExample />
       </main>
