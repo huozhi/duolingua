@@ -45,4 +45,11 @@ open dist-desktop/duolingua.app
 The build converts the [dictionary shards](data/README.md) to read-only SQLite.
 Open Dictionary sources for credits and licenses. SwiftUI, SQLite, Natural Language,
 AVFoundation and Translation run in the native client under [macos](macos).
-The [web implementation](docs/design.md) and older shell remain available for reference.
+
+Run `sh scripts/lookup.sh gegangen 房子` to query the same SQLite database from Terminal.
+See [dictionary sources](data/README.md) to rebuild the underlying shards.
+
+## Website
+
+Use `pnpm install --frozen-lockfile` and `pnpm dev` for the homepage and source credits.
+Run `pnpm build` for production and `pnpm test` for dictionary format tests.

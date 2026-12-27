@@ -8,11 +8,8 @@ dest=dist-desktop/duolingua.app
 resources="$app/Contents/Resources"
 mkdir -p "$resources" "$app/Contents/MacOS"
 
-db=.desktop-build/dictionary.sqlite
-if [ ! -f "$db" ] || find data/dict scripts/build-sqlite.mjs src/lib/dict-format.ts -newer "$db" -print -quit | grep -q .; then
-  node scripts/build-sqlite.mjs "$db"
-fi
-cp "$db" "$resources/dictionary.sqlite"
+sh scripts/prepare-dictionary.sh
+cp .desktop-build/dictionary.sqlite "$resources/dictionary.sqlite"
 node --input-type=module > "$resources/credits.txt" <<'JS'
 import manifest from "./data/dict/manifest.json" with { type: "json" };
 console.log("Adapted by duolingua. Indexed forms, reverse glosses, pinyin and editorial corrections. Dictionary data distributed under CC BY-SA 4.0.\n");
@@ -25,7 +22,7 @@ for size in 16 32 128 256 512; do
   for scale in 1 2; do
     suffix=""
     if [ "$scale" = 2 ]; then suffix="@2x"; fi
-    sips -Z "$((size * scale))" native-shell/assets/icon.png --out "$icons/icon_${size}x${size}$suffix.png" >/dev/null
+    sips -Z "$((size * scale))" macos/icon.png --out "$icons/icon_${size}x${size}$suffix.png" >/dev/null
   done
 done
 iconutil -c icns "$icons" -o "$resources/app.icns"

@@ -14,7 +14,7 @@ import {
   shardOf,
   type Features,
 } from "./dict-format.ts";
-import { emptyGlosses } from "./analysis.ts";
+import { emptyGlosses } from "./dict-types.ts";
 
 test("word lines survive a round trip", () => {
   const glosses = emptyGlosses();

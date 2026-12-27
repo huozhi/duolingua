@@ -1,5 +1,5 @@
-# Raw dictionary sources and the local model cache belong to the offline desktop
-# app, not the public intro site. Uploading them would exceed Vercel's source limit.
+# Only the dictionary manifest is needed on the website.
+data/dict/*.gz
 data/raw
 .cache
 
@@ -11,7 +11,7 @@ out
 .desktop-build
 .pnpm-store
 dist-desktop
-native-shell
+macos
 *.tgz
 tsconfig.tsbuildinfo
 

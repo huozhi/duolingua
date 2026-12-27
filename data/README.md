@@ -4,8 +4,8 @@
 files total around 375MB — and refetched with `pnpm dict:fetch`. The exact snapshot each build used
 is recorded in `data/SOURCES.json`, which the fetch script writes and which is committed.
 
-The build reads these and writes `data/dict/`, which is what the server queries at runtime. The
-shards are never web-served: the browser asks `/api/analyze` instead of downloading them.
+The build writes compressed shards to `data/dict/`. The macOS build indexes them in a read-only
+SQLite database. The website reads only `manifest.json` for source credits.
 
 | File | Source | License |
 |------|--------|---------|

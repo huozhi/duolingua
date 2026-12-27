@@ -11,30 +11,22 @@
     "app": "sh scripts/package-desktop.sh && open -n dist-desktop/duolingua.app",
     "desktop:test": "sh scripts/test-desktop.sh",
     "desktop:pack": "sh scripts/package-desktop.sh",
-    "native:check": "native check native-shell",
-    "native:build": "native build native-shell",
     "version:bump": "node scripts/bump-version.mjs",
     "test": "node --test \"src/**/*.test.ts\"",
     "dict:fetch": "node scripts/fetch-sources.ts",
     "dict:build": "node --max-old-space-size=8192 scripts/build-dict.ts",
-    "dict:lookup": "node scripts/lookup.ts",
-    "models:fetch": "node scripts/fetch-models.ts",
-    "models:size": "node scripts/report-model-sizes.ts",
-    "translate": "node scripts/translate.ts"
+    "dict:lookup": "sh scripts/lookup.sh"
   },
   "dependencies": {
-    "@huggingface/transformers": "^4.2.0",
     "next": "16.3.0-canary.96",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
-    "@native-sdk/cli": "^0.6.1",
-    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "tailwindcss": "^4.3.3",
+    "sharp": "0.35.3",
     "typescript": "^5"
   }
 }

@@ -21,11 +21,6 @@
 /build
 /dist-desktop/
 /.desktop-build/
-/native-shell/.zig-cache/
-/native-shell/zig-out/
-/native-shell/frontend/.next/
-/native-shell/frontend/node_modules/
-/native-shell/frontend/out/
 
 # package-manager archives (`pnpm pack`, `npm pack`)
 /*.tgz
@@ -35,7 +30,7 @@
 # and a deploy should not have to re-download and re-parse Wiktionary.
 /data/raw/
 
-# On-device model cache for the CLI and for `pnpm models:fetch`.
+# Local caches
 /.cache/
 
 # misc

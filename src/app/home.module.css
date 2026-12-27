@@ -7,8 +7,6 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   background: var(--paper);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  user-select: text;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -44,6 +42,7 @@
 }
 
 .download {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -132,3 +131,5 @@
     --accent: #fff;
   }
 }
+
+.page footer a { text-decoration: none; }

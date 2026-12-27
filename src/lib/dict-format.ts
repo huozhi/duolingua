@@ -6,17 +6,10 @@
  *   w-000.txt.gz … w-255.txt.gz   lemma → glosses in en/es/zh
  *   f-000.txt.gz … f-255.txt.gz   inflected form → lemma + grammatical features
  *
- * Both are plain TSV so that a shard can be parsed with `split` rather than a
- * JSON parse, and so the artifacts stay diffable and inspectable. gzip (not
- * brotli) because `DecompressionStream('gzip')` exists in every browser, which
- * means the files can be served by any dumb static host with no
- * `Content-Encoding` negotiation to get wrong.
- *
- * Serialization lives here; `build-dict.ts` writes through these helpers and
- * `dict-store.ts` reads through them, so the two can never drift apart.
+ * The dictionary builder and SQLite importer share this TSV representation.
  */
 
-import { emptyGlosses, type Case, type Gender, type GrammaticalNumber, type Gloss, type Glosses, type Person, type Pos, type Target } from "./analysis.ts";
+import { emptyGlosses, type Case, type Gender, type GrammaticalNumber, type Gloss, type Glosses, type Person, type Pos, type Target } from "./dict-types.ts";
 
 export const SHARD_COUNT = 256;
 

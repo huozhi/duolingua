@@ -1,0 +1,19 @@
+.credits {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  line-height: 1.65;
+}
+.credits a { text-underline-offset: .2em; }
+.credits h1 {
+  font: 400 clamp(2.2rem, 6vw, 3.5rem)/1.1 Palatino, Georgia, serif;
+  letter-spacing: -.04em;
+  margin: 2rem 0 1rem;
+}
+.credits section {
+  border-top: 1px solid light-dark(#dedbd4, #45413b);
+  margin: 2rem 0;
+  padding-top: 1.5rem;
+}
+.credits h2 { font-size: 1.15rem; font-weight: 600; }
+.credits p { margin-top: .75rem; }

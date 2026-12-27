@@ -1,5 +1,5 @@
 /**
- * Build the offline dictionary shards in `public/dict/` from the raw sources in
+ * Build the offline dictionary shards in `data/dict/` from the raw sources in
  * `data/raw/`.
  *
  *   node --max-old-space-size=8192 scripts/build-dict.ts
@@ -52,7 +52,7 @@ import {
   type Person,
   type Pos,
   type Target,
-} from "../src/lib/analysis.ts";
+} from "../src/lib/dict-types.ts";
 import { toDiacriticPinyin } from "./pinyin.ts";
 import { OUT_DIR, RAW_DIR, SOURCES } from "./sources.ts";
 
@@ -877,7 +877,7 @@ async function main() {
   await writeFile(join(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
   const total = words.bytes + forms.bytes;
-  console.log(`\nWrote ${words.files + forms.files} shards + manifest to public/dict/`);
+  console.log(`\nWrote ${words.files + forms.files} shards + manifest to data/dict/`);
   console.log(`  words: ${words.lines.toLocaleString()} lines, ${mb(words.bytes)}`);
   console.log(`  forms: ${forms.lines.toLocaleString()} lines, ${mb(forms.bytes)}`);
   console.log(`  total: ${mb(total)}  (version ${version})`);
