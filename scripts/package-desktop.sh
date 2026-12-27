@@ -10,11 +10,7 @@ mkdir -p "$resources" "$app/Contents/MacOS"
 
 sh scripts/prepare-dictionary.sh
 cp .desktop-build/dictionary.sqlite "$resources/dictionary.sqlite"
-node --input-type=module > "$resources/credits.txt" <<'JS'
-import manifest from "./data/dict/manifest.json" with { type: "json" };
-console.log("Adapted by duolingua. Indexed forms, reverse glosses, pinyin and editorial corrections. Dictionary data distributed under CC BY-SA 4.0.\n");
-for (const s of manifest.sources) console.log([s.title, s.attribution, s.use, s.url, s.license, s.licenseUrl, ""].join("\n"));
-JS
+cp .desktop-build/credits.txt "$resources/credits.txt"
 
 icons="$stage/app.iconset"
 mkdir "$icons"

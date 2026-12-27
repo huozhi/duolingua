@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 struct Definition: View {
     let hit: Match
@@ -40,7 +43,7 @@ struct Definition: View {
                     if forms.isEmpty { Text("No forms listed.") }
                     ForEach(forms.indices, id: \.self) { i in
                         HStack(alignment: .firstTextBaseline) {
-                            Button(forms[i][0]) { navigate(forms[i][0]) }.buttonStyle(.link)
+                            Button(forms[i][0]) { navigate(forms[i][0]) }.buttonStyle(.borderless)
                                 .frame(width: 140, alignment: .leading)
                             Text(forms[i][1]).foregroundStyle(.secondary)
                             Spacer()
@@ -68,8 +71,12 @@ struct Definition: View {
                             }.buttonStyle(.borderless)
                         }.contextMenu {
                             Button("Copy") {
+                                #if os(iOS)
+                                UIPasteboard.general.string = parts[0]
+                                #else
                                 NSPasteboard.general.clearContents()
                                 NSPasteboard.general.setString(parts[0], forType: .string)
+                                #endif
                             }
                         }
                     }
@@ -95,7 +102,7 @@ struct Reader: View {
                 Picker("From", selection: $override) {
                     Text("Auto · " + detected.name).tag(nil as Language?)
                     ForEach(Language.allCases) { Text($0.name).tag(Optional($0)) }
-                }.fixedSize()
+                }.pickerStyle(.menu)
                 Button { library.speak(text, source.rawValue) } label: { Image(systemName: "speaker.wave.2") }
                 Spacer()
                 Button("Retry") { retry += 1 }
@@ -126,7 +133,7 @@ struct Reader: View {
             }
             if !missing.isEmpty {
                 let names = ([source] + missing).map(\.name).joined(separator: ", ")
-                Label("Offline translation needs installed languages. Check \(names) in macOS Language & Region settings.",
+                Label("Offline translation needs installed languages. Check \(names) in your translation settings.",
                       systemImage: "info.circle").foregroundStyle(.secondary)
             }
         }

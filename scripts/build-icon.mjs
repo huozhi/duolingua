@@ -9,3 +9,5 @@ const tile = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" h
 </svg>`);
 await sharp(tile).png().toFile("macos/icon.png");
 await sharp(tile).resize(180).png().toFile("src/app/icon.png");
+await sharp(tile).flatten({ background: "white" }).png()
+  .toFile("ios/assets.xcassets/app-icon.appiconset/icon.png");
