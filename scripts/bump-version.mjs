@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 const requestedVersion = process.argv[2]?.replace(/^v/, "");
 
 if (!requestedVersion || !/^\d+\.\d+\.\d+$/.test(requestedVersion)) {
-  console.error("Usage: pnpm version:bump <major.minor.patch>");
+  console.error("Usage: npm run version:bump <major.minor.patch>");
   process.exit(1);
 }
 

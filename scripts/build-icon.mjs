@@ -1,3 +1,4 @@
+// Run `npm install --no-save --no-package-lock sharp@0.35.3` first.
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 
@@ -8,6 +9,6 @@ const tile = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" h
   ${mark}
 </svg>`);
 await sharp(tile).png().toFile("macos/icon.png");
-await sharp(tile).resize(180).png().toFile("src/app/icon.png");
+await sharp(tile).resize(180).png().toFile("icon.png");
 await sharp(tile).flatten({ background: "white" }).png()
   .toFile("ios/assets.xcassets/app-icon.appiconset/icon.png");

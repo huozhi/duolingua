@@ -51,8 +51,10 @@ See [dictionary sources](data/README.md) to rebuild the underlying shards.
 
 ## Website
 
-Use `pnpm install --frozen-lockfile` and `pnpm dev` for the homepage and source credits.
-Run `pnpm build` for production and `pnpm test` for dictionary format tests.
+The homepage and source credits in [pages](pages) are built with
+[devjar](https://github.com/huozhi/devjar). No dependency install is needed.
+Use `npm run dev` to develop, `npm run build` to export static files to `dist/`
+and `npm start` to preview the export. Run `npm test` for dictionary format tests.
 
 ## iPhone
 

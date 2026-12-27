@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 if [ "$#" -eq 0 ]; then
-  echo "Usage: pnpm dict:lookup <word> [word…]" >&2
+  echo "Usage: sh scripts/lookup.sh <word> [word…]" >&2
   exit 1
 fi
 sh scripts/prepare-dictionary.sh

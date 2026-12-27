@@ -2,12 +2,11 @@
   "name": "duolingua",
   "version": "0.3.0",
   "private": true,
-  "packageManager": "pnpm@10.33.0",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "npx -y devjar@1.5.1 dev",
+    "build": "npx -y devjar@1.5.1 build",
+    "start": "npx -y devjar@1.5.1 start",
     "app": "sh scripts/package-desktop.sh && open -n dist-desktop/duolingua.app",
     "desktop:test": "sh scripts/test-desktop.sh",
     "desktop:pack": "sh scripts/package-desktop.sh",
@@ -18,15 +17,7 @@
     "dict:lookup": "sh scripts/lookup.sh"
   },
   "dependencies": {
-    "next": "16.3.0-canary.96",
     "react": "19.2.4",
     "react-dom": "19.2.4"
-  },
-  "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "sharp": "0.35.3",
-    "typescript": "^5"
   }
 }

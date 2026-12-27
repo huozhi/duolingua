@@ -3,13 +3,11 @@ data/dict/*.gz
 data/raw
 .cache
 
-# Dependencies and build output are rebuilt inside the image.
+# Build output is rebuilt inside the image.
 node_modules
-.next
 .vercel
-out
+dist
 .desktop-build
-.pnpm-store
 dist-desktop
 macos
 *.tgz

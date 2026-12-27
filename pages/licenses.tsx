@@ -1,19 +1,17 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import manifest from "../../../data/dict/manifest.json";
-import styles from "./licenses.module.css";
-
-export const metadata: Metadata = {
-  title: "Sources and licenses — duolingua",
-  description: "Credits and licenses for the offline dictionary.",
-};
+import manifest from "../data/dict/manifest.json";
+import Head from "../src/site/head";
+import "../src/site/licenses.css";
 
 export default function Licenses() {
   const { coverage, version, generatedAt, sources } = manifest;
 
   return (
-    <main className={styles.credits}>
-      <Link href="/">← duolingua</Link>
+    <main className="credits" lang="en">
+      <Head
+        title="Sources and licenses — duolingua"
+        description="Credits and licenses for the offline dictionary."
+      />
+      <a href="/">← duolingua</a>
       <h1>Sources and licenses</h1>
       <p>
         The offline dictionary indexes {coverage.lemmas.toLocaleString("en")} German entries

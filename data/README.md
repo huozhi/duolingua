@@ -1,7 +1,7 @@
 # Dictionary sources
 
 `data/raw/` holds the unmodified downloads the dictionary is compiled from. It is gitignored — the
-files total around 375MB — and refetched with `pnpm dict:fetch`. The exact snapshot each build used
+files total around 375MB — and refetched with `npm run dict:fetch`. The exact snapshot each build used
 is recorded in `data/SOURCES.json`, which the fetch script writes and which is committed.
 
 The build writes compressed shards to `data/dict/`. The macOS build indexes them in a read-only
