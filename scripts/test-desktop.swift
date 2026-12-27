@@ -1,0 +1,35 @@
+import Foundation
+
+@main
+struct DesktopTests {
+    static func main() throws {
+        let db = try Lexicon(path: CommandLine.arguments[1])
+        for (text, lemma) in [("gehen","gehen"), ("ging","gehen"), ("gegangen","gehen"),
+                              ("schönen","schön"), ("beautiful","schön"), ("casa","Haus"),
+                              ("电影","Film"), ("dianying","Film"), ("房子","Haus")] {
+            let hits = try db.search(text)
+            precondition(hits.contains { $0.exact && $0.lemma == lemma }, "Missing \(lemma) for \(text)")
+        }
+        let verb = try db.search("gehen").first!
+        precondition(verb.lemma == "gehen")
+        let forms = try db.forms(verb.id)
+        precondition(forms.contains { $0[0] == "ging" && $0[1].contains("Präteritum") })
+        let prefix = try db.search("geh")
+        precondition(prefix.contains { !$0.exact && $0.label.hasPrefix("geh") })
+        let missing = try db.search("zzzzzzzzzzzz")
+        precondition(missing.isEmpty)
+        precondition(Language.detect("我看了电影") == .zh)
+        precondition(words("Ich bin gegangen.", source: .de) == ["Ich", "bin", "gegangen"])
+        precondition(words("我喜欢电影", source: .zh).contains("电影"))
+        var samples = [Double]()
+        for _ in 0..<100 {
+            for word in ["g","geh","ging","Film","casa","漂亮","beautiful","dianying","schön","Nein"] {
+                let start = DispatchTime.now()
+                _ = try db.search(word)
+                samples.append(Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1e6)
+            }
+        }
+        samples.sort()
+        print(String(format: "1000 warm searches, median %.3f ms, p95 %.3f ms", samples[500], samples[950]))
+    }
+}

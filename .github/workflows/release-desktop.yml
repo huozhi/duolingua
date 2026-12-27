@@ -20,7 +20,6 @@ concurrency:
 
 env:
   RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-  NATIVE_SDK_PATH: ${{ github.workspace }}/node_modules/@native-sdk/cli
 
 jobs:
   build:
@@ -31,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             arch: arm64
             uname-arch: arm64
 
@@ -66,32 +65,15 @@ jobs:
           }
           test "$(uname -m)" = "${{ matrix.uname-arch }}"
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6.0.9
-        with:
-          version: 10
-          run_install: false
-
       - name: Set up Node
         uses: actions/setup-node@v7.0.0
         with:
           node-version: 24
-          cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Restore translation models
-        uses: actions/cache@v6.1.0
-        with:
-          path: .cache
-          key: translation-models-v1-${{ hashFiles('pnpm-lock.yaml', 'src/lib/mt-models.ts') }}
-
-      - name: Fetch translation models
-        run: pnpm models:fetch
-
-      - name: Build standalone desktop app
-        run: pnpm desktop:pack
+      - name: Build and test offline desktop app
+        run: |
+          sh scripts/package-desktop.sh
+          sh scripts/test-desktop.sh
 
       - name: Prepare app and artifact paths
         id: artifact
@@ -101,8 +83,7 @@ jobs:
 
           app_path="dist-desktop/duolingua.app"
           test -d "$app_path"
-          test -d "$app_path/Contents/Resources/models"
-          test -d "$app_path/Contents/Resources/server/data/dict"
+          test -s "$app_path/Contents/Resources/dictionary.sqlite"
 
           mkdir -p release/dmg
           ditto "$app_path" release/dmg/duolingua.app

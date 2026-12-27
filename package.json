@@ -2,12 +2,14 @@
   "name": "duolingua",
   "version": "0.2.0",
   "private": true,
+  "packageManager": "pnpm@10.33.0",
   "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "app": "native dev native-shell -Dtrace=off",
+    "app": "sh scripts/package-desktop.sh && open -n dist-desktop/duolingua.app",
+    "desktop:test": "sh scripts/test-desktop.sh",
     "desktop:pack": "sh scripts/package-desktop.sh",
     "native:check": "native check native-shell",
     "native:build": "native build native-shell",
@@ -34,10 +36,5 @@
     "@types/react-dom": "^19",
     "tailwindcss": "^4.3.3",
     "typescript": "^5"
-  },
-  "pnpm": {
-    "overrides": {
-      "onnxruntime-node": "1.23.2"
-    }
   }
 }

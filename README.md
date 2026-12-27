@@ -1,13 +1,33 @@
 # duolingua
 
-duolingua is a focused translator for German, English, Spanish and Chinese.
+A native offline dictionary and reader for Apple silicon Macs running macOS 26 or later.
 
-Paste a sentence in any of the four languages to read it in the other three.
-German text also gets a word-by-word breakdown with lemmas, parts of speech,
-case, gender and tense.
+Type a German word or inflection, or search by English, Spanish, Chinese or unaccented
+pinyin (try `dianying`). The results are German dictionary entries. Glosses can span
+several senses and coverage differs by language. Use the arrow keys to browse,
+⌘K to focus search and ⌘[ to return after following a definition.
 
-Translation stays private on your Mac, so your text is not sent to a third-party
-translation service.
+Paste a sentence or select Reader to split text into clickable words. Choose a source
+language if automatic detection gets it wrong. Grammar labels show possible German
+readings for a form. The reader does not resolve them in context.
 
-[Download duolingua for macOS](https://github.com/huozhi/duolingua/releases/latest). Requires a Mac
-with Apple silicon.
+Sentence translation uses only installed Apple Translation language pairs. Prepare
+languages in macOS Language & Region settings before going offline, then choose Retry.
+The app has no model downloader or cloud fallback. Pronunciation uses installed voices.
+Saved entries and recent lookups stay in local preferences. Clear history in the sidebar.
+
+## Build locally
+
+Requires the macOS 26 SDK, Swift and Node.js 22.18+ or 24+. The desktop build uses
+only built-in modules and the checked-in dictionary. No dependency install is needed.
+
+```sh
+sh scripts/package-desktop.sh
+sh scripts/test-desktop.sh
+open dist-desktop/duolingua.app
+```
+
+The build converts the [dictionary shards](data/README.md) to read-only SQLite.
+Open Dictionary sources for credits and licenses. SwiftUI, SQLite, Natural Language,
+AVFoundation and Translation run in the native client under [macos](macos).
+The [web implementation](docs/design.md) and older shell remain available for reference.

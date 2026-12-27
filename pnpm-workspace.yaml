@@ -10,3 +10,5 @@ ignoredBuiltDependencies:
 # outright inside Next's standalone server.
 onlyBuiltDependencies:
   - onnxruntime-node
+overrides:
+  onnxruntime-node: 1.23.2
