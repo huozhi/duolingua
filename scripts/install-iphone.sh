@@ -46,4 +46,14 @@ app="$derived/Build/Products/Debug-iphoneos/duolingua.app"
 codesign --verify --strict "$app"
 bundle=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
 xcrun devicectl device install app --device "$device" "$app"
-xcrun devicectl device process launch --device "$device" "$bundle"
+echo "Installed $bundle. Launching on iPhone..."
+if ! xcrun devicectl device process launch --device "$device" "$bundle"; then
+  cat >&2 <<'HELP'
+Installation succeeded, but the app could not launch.
+If the iPhone shows "Untrusted Developer", connect it to the internet and open
+Settings > General > VPN & Device Management > Developer App.
+Verify your own Xcode account and duolingua before tapping Trust.
+Follow the prompts, then open duolingua from the Home Screen.
+HELP
+  exit 1
+fi

@@ -71,6 +71,11 @@ Select the duolingua target, open Signing & Capabilities, choose your Personal T
 select the iPhone as the run destination and press ⌘R. If the bundle ID is taken,
 choose a unique one and keep it for subsequent installs. Keep signing changes local.
 
+If the iPhone reports **Untrusted Developer**, keep it online and open Settings →
+General → VPN & Device Management → Developer App. Verify that the account is
+your own and duolingua is listed before tapping Trust. Follow the prompts and
+launch duolingua from the Home Screen. You do not need to reinstall it.
+
 Run the script again to refresh the installation. For a command-line build without
 editing the project, set `DEVELOPMENT_TEAM` and optionally `IPHONE_BUNDLE_ID`.
 If multiple phones are connected, set `IPHONE_UDID` to the intended phone.
