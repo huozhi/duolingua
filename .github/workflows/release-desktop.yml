@@ -222,6 +222,9 @@ jobs:
           xcrun stapler staple "${{ steps.artifact.outputs.dmg }}"
           xcrun stapler validate "${{ steps.artifact.outputs.dmg }}"
 
+      - name: Test installation from disk image
+        run: sh scripts/test-install.sh "${{ steps.artifact.outputs.dmg }}"
+
       - name: Create checksum
         shell: bash
         run: |

@@ -34,7 +34,7 @@ install_duolingua() {
   tag=${tag%-macos-arm64.dmg}
   expected=$(awk -v name="$asset" '$2 == name {print $1; exit}' "$work/sums")
 
-  echo "Downloading duolingua $tag…"
+  echo "Downloading duolingua ${tag}..."
   download "$releases/download/$tag/$asset" "$work/$asset"
   actual=$(shasum -a 256 "$work/$asset" | awk '{print $1}')
   [ -n "$actual" ] && [ "$actual" = "$expected" ] || fail "SHA-256 mismatch. Installation stopped."
