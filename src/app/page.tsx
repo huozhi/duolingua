@@ -1,73 +1,35 @@
 import Image from "next/image";
+import WordExample from "./word-example";
+import styles from "./home.module.css";
 
-const RELEASES_URL = "https://github.com/huozhi/duolingua/releases/latest";
-const REPOSITORY_URL = "https://github.com/huozhi/duolingua";
+const repository = "https://github.com/huozhi/duolingua";
 
 export default function Home() {
   return (
-    <div className="flex min-h-full flex-1 bg-stone-50 font-sans text-neutral-900 dark:bg-neutral-950 dark:text-neutral-50">
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 py-8 sm:px-10 sm:py-12">
-        <header className="flex items-center gap-3">
-          <Image src="/icon.svg" alt="" width={48} height={48} unoptimized />
-          <span className="text-xl font-semibold tracking-tight">duolingua</span>
-        </header>
-
-        <section className="grid flex-1 items-center gap-10 py-16 lg:grid-cols-[1fr_22rem] lg:py-24">
-          <div className="max-w-2xl">
-            <p className="mb-5 text-sm font-medium uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
-              Private. Offline. On your Mac.
-            </p>
-            <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">duolingua</h1>
-            <p className="mt-5 text-2xl font-medium tracking-tight text-neutral-800 dark:text-neutral-100">
-              Four languages. One focused translator.
-            </p>
-            <p className="mt-4 max-w-xl text-lg leading-8 text-neutral-600 dark:text-neutral-300">
-              Translate between German, English, Spanish, and Chinese. German text also gets a
-              word-by-word breakdown of grammar, case, gender, and tense.
-            </p>
-
-            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3">
-              <a
-                href={RELEASES_URL}
-                className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition hover:decoration-neutral-900 dark:text-white dark:decoration-neutral-700 dark:hover:decoration-white"
-              >
-                Download for macOS ↗
-              </a>
-              <a
-                href={REPOSITORY_URL}
-                className="font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition hover:text-neutral-900 hover:decoration-neutral-900 dark:text-neutral-300 dark:decoration-neutral-700 dark:hover:text-white dark:hover:decoration-white"
-              >
-                View on GitHub ↗
-              </a>
-            </div>
-          </div>
-
-          <div className="mx-auto w-full max-w-sm p-6">
-            <Image
-              src="/icon.svg"
-              alt="duolingua app icon"
-              width={320}
-              height={320}
-              unoptimized
-              priority
-              className="h-auto w-full rounded-2xl"
-            />
-            <div className="mt-6 grid grid-cols-2 gap-2 text-sm text-neutral-600 dark:text-neutral-300">
-              <span>Deutsch</span>
-              <span>English</span>
-              <span>Español</span>
-              <span>中文</span>
-            </div>
-          </div>
-        </section>
-
-        <footer className="flex flex-wrap justify-between gap-3 pt-6 text-sm text-neutral-500">
-          <span>Open source and built to run locally.</span>
-          <a href={RELEASES_URL} className="underline hover:text-neutral-900 dark:hover:text-white">
-            All releases
+    <div className={styles.page}>
+      <main>
+        <section className={styles.intro}>
+          <Image src="/icon.svg" alt="" width={84} height={71} unoptimized priority />
+          <h1>duolingua</h1>
+          <p>An offline dictionary for Mac. Look up German words and their meanings in English, Spanish and Chinese.</p>
+          <a className={styles.download} href={repository + "/releases/latest"}>
+            <svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true">
+              <path d="M12.6 0c.1 2.4-1.8 4.5-4.1 4.6C8.3 2.5 10.3.2 12.6 0ZM16.7 14.6c-.5 1.6-2.3 5.3-4.3 5.3-1.1 0-2-1-3.6-1s-2.5 1-3.6 1C3 19.9.1 14.8.1 10.6.1 7.3 2.2 5 5 5c1.4 0 2.7 1 3.6 1 1 0 2.4-1.1 4-1.1 1.6 0 2.9.7 3.8 2-3.4 2-3.1 6.3.3 7.7Z" />
+            </svg>
+            Download for Mac
           </a>
-        </footer>
+          <p className={styles.note}>Apple silicon · <a href={repository + "#build-locally"}>Build the native preview</a></p>
+        </section>
+        <WordExample />
       </main>
+      <footer>
+        <span>duolingua for macOS</span>
+        <nav>
+          <a href="/licenses">Sources</a>
+          <a href={repository + "/releases"}>Releases</a>
+          <a href={repository}>GitHub</a>
+        </nav>
+      </footer>
     </div>
   );
 }

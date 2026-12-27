@@ -2,15 +2,15 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "duolingua — Four-language translator",
+  title: "duolingua — Offline dictionary for Mac",
   description:
-    "An offline desktop translator for German, English, Spanish and Chinese.",
+    "Look up German words and inflections with English, Spanish and Chinese meanings on your Mac.",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#fcfbf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1b19" },
   ],
 };
 
