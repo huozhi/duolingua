@@ -12,4 +12,4 @@ const path = resolve(import.meta.dirname, "../package.json");
 const data = JSON.parse(await readFile(path, "utf8"));
 data.version = requestedVersion;
 await writeFile(path, JSON.stringify(data, null, 2) + "\n");
-console.log(`Duolingua version ${requestedVersion}.`);
+console.log(`Tria version ${requestedVersion}.`);

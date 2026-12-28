@@ -8,13 +8,13 @@ export default function Home() {
   return (
     <div className="page" lang="en">
       <Head
-        title="duolingua — Offline dictionary for Mac"
+        title="Tria — Offline dictionary for Mac"
         description="Look up German words and inflections with English, Spanish and Chinese meanings on your Mac."
       />
       <main>
         <section className="intro">
           <img src="/icon.svg" alt="" width={84} height={71} />
-          <h1>duolingua</h1>
+          <h1>Tria</h1>
           <p>An offline dictionary for Mac. Look up German words and their meanings in English, Spanish and Chinese.</p>
           <a className="download" href={repository + "/releases/latest"}>
             <svg width="17" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true">
@@ -27,7 +27,7 @@ export default function Home() {
         <WordExample />
       </main>
       <footer>
-        <span>duolingua for macOS</span>
+        <span>Tria for macOS</span>
         <nav>
           <a href="/licenses">Sources</a>
           <a href={repository + "/releases"}>Releases</a>

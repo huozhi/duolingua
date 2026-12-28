@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-app=dist-desktop/duolingua.app
+app=dist-desktop/tria.app
 codesign --verify --strict "$app"
 test ! -d "$app/Contents/Resources/server"
 test ! -d "$app/Contents/Resources/models"

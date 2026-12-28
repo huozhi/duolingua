@@ -2,9 +2,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .desktop-build/modules dist-desktop
-stage=$(mktemp -d "${TMPDIR:-/tmp}/duolingua-XXXXXXXX")
-app="$stage/duolingua.app"
-dest=dist-desktop/duolingua.app
+stage=$(mktemp -d "${TMPDIR:-/tmp}/tria-XXXXXXXX")
+app="$stage/tria.app"
+dest=dist-desktop/tria.app
 resources="$app/Contents/Resources"
 mkdir -p "$resources" "$app/Contents/MacOS"
 
@@ -26,9 +26,10 @@ version=$(node -p "require('./package.json').version")
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleExecutable</key><string>duolingua</string>
+<key>CFBundleExecutable</key><string>tria</string>
 <key>CFBundleIdentifier</key><string>app.duolingua.translator</string>
-<key>CFBundleName</key><string>duolingua</string>
+<key>CFBundleName</key><string>Tria</string>
+<key>CFBundleDisplayName</key><string>Tria</string>
 <key>CFBundleIconFile</key><string>app</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
@@ -44,7 +45,7 @@ if [ -n "${HY_MT_MODEL:-}" ]; then
   ggml=$(brew --prefix ggml)
   set -- -D HY_MT -import-objc-header "$llama/include/llama.h" -I "$ggml/include" -L "$llama/lib" -lllama
 fi
-swiftc "$@" -target arm64-apple-macosx26.0 -O -module-cache-path .desktop-build/modules macos/*.swift -o "$app/Contents/MacOS/duolingua"
+swiftc "$@" -target arm64-apple-macosx26.0 -O -module-cache-path .desktop-build/modules macos/*.swift -o "$app/Contents/MacOS/tria"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 if [ -d "$dest" ]; then mv "$dest" "$stage/previous.app"; fi

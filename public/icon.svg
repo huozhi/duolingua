@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 54" fill="#101010">
-  <title>duolingua</title>
+  <title>Tria</title>
   <path id="quote" d="M1 38V26C1 14 12 6 29 4v26c0 12-11 19-28 20Z"/>
   <use href="#quote" transform="translate(34 0)"/>
 </svg>

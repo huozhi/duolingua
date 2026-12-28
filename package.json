@@ -1,5 +1,5 @@
 {
-  "name": "duolingua",
+  "name": "tria",
   "version": "0.3.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "dev": "npx -y devjar@1.5.1 dev",
     "build": "npx -y devjar@1.5.1 build",
     "start": "npx -y devjar@1.5.1 start",
-    "app": "sh scripts/package-desktop.sh && open -n dist-desktop/duolingua.app",
+    "app": "sh scripts/package-desktop.sh && open -n dist-desktop/tria.app",
     "desktop:test": "sh scripts/test-desktop.sh",
     "desktop:pack": "sh scripts/package-desktop.sh",
     "version:bump": "node scripts/bump-version.mjs",

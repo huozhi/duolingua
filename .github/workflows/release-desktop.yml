@@ -75,17 +75,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          app_path="dist-desktop/duolingua.app"
+          app_path="dist-desktop/tria.app"
           test "$(plutil -extract CFBundleShortVersionString raw "$app_path/Contents/Info.plist")" = "${RELEASE_TAG#v}"
           test -s "$app_path/Contents/Resources/dictionary.sqlite"
 
           mkdir -p release/dmg
-          ditto "$app_path" release/dmg/duolingua.app
+          ditto "$app_path" release/dmg/tria.app
           ln -s /Applications release/dmg/Applications
 
-          dmg="release/duolingua-${RELEASE_TAG}-macos-${{ matrix.arch }}.dmg"
+          dmg="release/tria-${RELEASE_TAG}-macos-${{ matrix.arch }}.dmg"
           checksum="${dmg}.sha256"
-          echo "app=release/dmg/duolingua.app" >> "$GITHUB_OUTPUT"
+          echo "app=release/dmg/tria.app" >> "$GITHUB_OUTPUT"
           echo "dmg=$dmg" >> "$GITHUB_OUTPUT"
           echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
 
@@ -151,7 +151,7 @@ jobs:
         run: |
           set -euo pipefail
           certificate="$RUNNER_TEMP/developer-id.p12"
-          keychain="$RUNNER_TEMP/duolingua-signing.keychain-db"
+          keychain="$RUNNER_TEMP/tria-signing.keychain-db"
 
           printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$certificate"
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$keychain"
@@ -194,7 +194,7 @@ jobs:
       - name: Create DMG
         run: |
           hdiutil create \
-            -volname "duolingua" \
+            -volname "Tria" \
             -srcfolder release/dmg \
             -ov \
             -format UDZO \
@@ -228,7 +228,7 @@ jobs:
       - name: Upload release assets
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: duolingua-macos-${{ matrix.arch }}
+          name: tria-macos-${{ matrix.arch }}
           path: |
             ${{ steps.artifact.outputs.dmg }}
             ${{ steps.artifact.outputs.checksum }}
@@ -253,7 +253,7 @@ jobs:
       - name: Download release assets
         uses: actions/download-artifact@v8.0.1
         with:
-          pattern: duolingua-macos-*
+          pattern: tria-macos-*
           path: release
           merge-multiple: true
 
@@ -282,5 +282,5 @@ jobs:
             gh release create "$RELEASE_TAG" "${assets[@]}" \
               --verify-tag \
               --generate-notes \
-              --title "duolingua $RELEASE_TAG"
+              --title "Tria $RELEASE_TAG"
           fi

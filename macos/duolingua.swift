@@ -1,9 +1,9 @@
 import SwiftUI
 
 @main
-struct Duolingua: App {
+struct Tria: App {
     var body: some Scene {
-        Window("duolingua", id: "dictionary") {
+        Window("Tria", id: "dictionary") {
             Workspace()
                 .frame(minWidth: 740, minHeight: 520)
         }
@@ -226,7 +226,7 @@ struct Workspace: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("duolingua").font(.system(size: 36, weight: .medium, design: .serif))
+            Text("Tria").font(.system(size: 36, weight: .medium, design: .serif))
             Text("Deutsch  ·  English  ·  Español  ·  中文").foregroundStyle(.secondary)
             Divider().padding(.vertical, 8)
             ForEach(["gegangen", "电影", "¿Me echas una mano?", "I almost missed the train."], id: \.self) { text in

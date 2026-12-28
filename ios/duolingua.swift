@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct DuolinguaPhone: App {
+struct TriaPhone: App {
     var body: some Scene {
         WindowGroup {
             PhoneDictionary()
@@ -65,7 +65,7 @@ private struct PhoneDictionary: View {
                     .scrollContentBackground(.hidden)
             }
             .background(Color(uiColor: .systemBackground).overlay(Color.brown.opacity(0.035)))
-            .navigationTitle("duolingua")
+            .navigationTitle("Tria")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

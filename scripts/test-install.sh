@@ -3,7 +3,7 @@
 set -eu
 image=$1
 asset=$(basename "$image")
-workdir=$(mktemp -d "${TMPDIR:-/tmp}/duolingua-check-XXXXXXXX")
+workdir=$(mktemp -d "${TMPDIR:-/tmp}/tria-check-XXXXXXXX")
 trap 'rm -rf "$workdir"' EXIT
 export HOME="$workdir"
 shasum -a 256 "$image" | awk -v file="$asset" '{ print $1 "  " file }' > "$HOME/sums"
@@ -31,4 +31,4 @@ if sh install.sh; then
   echo "Installer accepted a corrupt checksum." >&2
   exit 1
 fi
-codesign --verify --strict "$HOME/Applications/duolingua.app"
+codesign --verify --strict "$HOME/Applications/tria.app"

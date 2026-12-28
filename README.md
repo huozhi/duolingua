@@ -1,4 +1,4 @@
-# duolingua
+# Tria
 
 A native offline dictionary and reader for Apple silicon Macs running macOS 26 or later.
 
@@ -30,9 +30,9 @@ curl -fsSL https://github.com/huozhi/duolingua/releases/latest/download/install.
 ```
 
 The [installer](install.sh) downloads the latest DMG, checks its SHA-256 against the
-release manifest, verifies the app signature and installs to `~/Applications/duolingua.app`
+release manifest, verifies the app signature and installs to `~/Applications/tria.app`
 without sudo. Quit the app and run the same command to update. Open it with
-`open ~/Applications/duolingua.app`. Installation requires internet access.
+`open ~/Applications/tria.app`. Installation requires internet access.
 Dictionary lookup works offline.
 
 ## Build locally
@@ -43,7 +43,7 @@ only built-in modules and the checked-in dictionary. No dependency install is ne
 ```sh
 sh scripts/package-desktop.sh
 sh scripts/test-desktop.sh
-open dist-desktop/duolingua.app
+open dist-desktop/tria.app
 ```
 
 The build converts the [dictionary shards](data/README.md) to read-only SQLite.
@@ -93,8 +93,8 @@ choose a unique one and keep it for subsequent installs. Keep signing changes lo
 
 If the iPhone reports **Untrusted Developer**, keep it online and open Settings →
 General → VPN & Device Management → Developer App. Verify that the account is
-your own and duolingua is listed before tapping Trust. Follow the prompts and
-launch duolingua from the Home Screen. You do not need to reinstall it.
+your own and Tria is listed before tapping Trust. Follow the prompts and
+launch Tria from the Home Screen. You do not need to reinstall it.
 
 Run the script again to refresh the installation. For a command-line build without
 editing the project, set `DEVELOPMENT_TEAM` and optionally `IPHONE_BUNDLE_ID`.

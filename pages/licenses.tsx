@@ -8,10 +8,10 @@ export default function Licenses() {
   return (
     <main className="credits" lang="en">
       <Head
-        title="Sources and licenses — duolingua"
+        title="Sources and licenses — Tria"
         description="Credits and licenses for the offline dictionary."
       />
-      <a href="/">← duolingua</a>
+      <a href="/">← Tria</a>
       <h1>Sources and licenses</h1>
       <p>
         The offline dictionary indexes {coverage.lemmas.toLocaleString("en")} German entries
