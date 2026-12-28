@@ -17,7 +17,7 @@ private struct PhoneDictionary: View {
         scheme == .dark ? Color(red: 0.65, green: 0.78, blue: 0.72)
                         : Color(red: 0.26, green: 0.39, blue: 0.35)
     }
-    private struct Page: Equatable {
+    private struct Page: Equatable, Sendable {
         let query: String
         let reading: Bool
         let token: String
@@ -26,6 +26,11 @@ private struct PhoneDictionary: View {
     @State private var previous: [Page] = []
     @State private var editingQuery = false
     @State private var input = ""
+    @State private var lookupTask: Task<Void, Never>?
+    @State private var displayed = ""
+    @State private var prepared: ReaderInput?
+    @AppStorage("preferLocalModel") private var preferModel = true
+    @Environment(\.scenePhase) private var phase
     @State private var token = ""
     @State private var reading = false
     @State private var showingEntry = false
@@ -34,7 +39,16 @@ private struct PhoneDictionary: View {
     private var query: String { input.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            HStack {
+                Button("Back", systemImage: "chevron.backward", action: back)
+                    .disabled(previous.isEmpty)
+                    .frame(width: 44, height: 44)
+                Spacer()
+                Button("Sources", systemImage: "info.circle") { showingCredits = true }
+                    .frame(width: 44, height: 44)
+            }.labelStyle(.iconOnly).padding(.horizontal, 8)
+                .overlay { Text("Tria").font(.headline).accessibilityAddTraits(.isHeader) }
             VStack(spacing: 12) {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -61,20 +75,8 @@ private struct PhoneDictionary: View {
                     Text("Dictionary").tag(false)
                     Text("Reader").tag(true)
                 }.pickerStyle(.segmented).padding(.horizontal).disabled(query.isEmpty)
-                content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                content.allowsHitTesting(displayed == query).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .scrollContentBackground(.hidden)
-            }
-            .background(Color(uiColor: .systemBackground).overlay(Color.brown.opacity(0.035)))
-            .navigationTitle("Tria")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Back", systemImage: "chevron.backward", action: back)
-                        .disabled(previous.isEmpty)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Sources", systemImage: "info.circle") { showingCredits = true }
-                }
             }
             .scrollDismissesKeyboard(.interactively)
             .sheet(isPresented: $showingCredits) { Credits() }
@@ -111,12 +113,25 @@ private struct PhoneDictionary: View {
                 .presentationDragIndicator(.visible)
             }
             .alert("No installed voice for this language", isPresented: $library.voiceMissing) {}
+            .task(priority: .utility) {
+                await library.warmUp()
+                _ = await ReaderInput.prepare("你好")
+                _ = await ReaderInput.prepare("Good morning")
+            }
+            #if HY_MT
+            .task(id: phase == .active && preferModel, priority: .utility) {
+                guard phase == .active, preferModel else { return }
+                do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+                await TranslationEngine.shared.warmUp()
+            }
+            #endif
             .task(id: query) {
                 do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
                 editingQuery = false
-                if !reading, library.current?.exact == true { library.remember(query) }
+                if displayed == query, !reading, library.current?.exact == true { library.remember(query) }
             }
         }.tint(accent)
+        .background(Color(uiColor: .systemBackground).overlay(Color.brown.opacity(0.035)))
     }
 
     private func checkpoint() {
@@ -131,20 +146,69 @@ private struct PhoneDictionary: View {
         focused = false
         editingQuery = false
         input = page.query
-        reading = page.reading
-        token = page.token
-        library.lookup(reading ? token : query)
-        if let id = page.entry {
-            library.selected = id
-            showingEntry = true
-        }
+        fetch(query, restoring: page)
     }
 
     private func search(_ value: String) {
         input = value
-        token = ""
-        library.lookup(query)
-        reading = shouldOpenReader(query, hasExactMatch: library.matches.contains(where: \.exact))
+        fetch(query)
+    }
+
+    // Keep the last complete page until its replacement is ready. A canceled
+    // request must never replace a newer query or open an old definition.
+    private func fetch(_ text: String, restoring page: Page? = nil, mode: Bool? = nil) {
+        lookupTask?.cancel()
+        if text.isEmpty {
+            displayed = ""
+            token = ""
+            reading = false
+            prepared = nil
+            library.matches = []
+            library.selected = nil
+            return
+        }
+        let index = library.index
+        let publish: @MainActor @Sendable ([Match], ReaderInput?) -> Void = { hits, analysis in
+            guard !Task.isCancelled else { return }
+            library.matches = hits
+            library.selected = page?.entry ?? hits.first?.id
+            prepared = analysis
+            displayed = text
+            token = page?.token ?? ""
+            reading = analysis != nil
+            showingEntry = page?.entry != nil
+        }
+        let failure: @MainActor @Sendable () -> Void = {
+            if !Task.isCancelled { library.problem = true }
+        }
+        lookupTask = Task.detached(priority: .userInitiated) {
+            do {
+                let key = page.flatMap { $0.reading && $0.entry != nil ? $0.token : nil } ?? text
+                let hits = try await index.search(key)
+                try Task.checkCancellation()
+                let reader = page?.reading ?? mode ?? shouldOpenReader(text, hasExactMatch: hits.contains(where: \.exact))
+                let analysis = reader ? await ReaderInput.prepare(text) : nil
+                await publish(hits, analysis)
+            } catch is CancellationError {
+                return
+            } catch {
+                await failure()
+            }
+        }
+    }
+
+    private func openToken(_ word: String) {
+        lookupTask?.cancel()
+        lookupTask = Task {
+            do {
+                let hits = try await library.index.search(word)
+                guard !Task.isCancelled else { return }
+                library.matches = hits
+                show(word, id: hits.first(where: \.exact)?.id)
+            } catch {
+                if !Task.isCancelled { library.problem = true }
+            }
+        }
     }
 
     private func edit(_ value: String) {
@@ -163,15 +227,13 @@ private struct PhoneDictionary: View {
     private func switchMode(_ value: Bool) {
         guard value != reading else { return }
         checkpoint()
-        token = ""
-        reading = value
-        library.lookup(query)
+        fetch(query, mode: value)
     }
 
     @ViewBuilder private var content: some View {
         if library.problem {
             ContentUnavailableView("Dictionary unavailable", systemImage: "book.closed")
-        } else if query.isEmpty {
+        } else if displayed.isEmpty {
             List {
                 if !library.favorites.isEmpty { Section("Saved") { shortcuts(library.favorites) } }
                 if !library.recent.isEmpty {
@@ -187,15 +249,13 @@ private struct PhoneDictionary: View {
                     shortcuts(["gegangen", "电影", "¿Me echas una mano?", "I almost missed the train."])
                 }
             }.listStyle(.plain)
-        } else if reading {
+        } else if reading, let prepared {
             ScrollView {
-                Reader(text: query, token: Binding(get: { token }, set: { word in
-                    library.lookup(word)
-                    show(word, id: library.matches.first(where: \.exact)?.id)
-                }), library: library).id(query).padding()
+                Reader(text: displayed, token: Binding(get: { token }, set: openToken),
+                       library: library, prepared: prepared).id(displayed).padding()
             }
         } else if library.matches.isEmpty {
-            ContentUnavailableView.search(text: query)
+            ContentUnavailableView.search(text: displayed)
         } else {
             List(library.matches) { hit in
                 Button { show(hit.label, id: hit.id) } label: {

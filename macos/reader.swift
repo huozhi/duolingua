@@ -39,6 +39,16 @@ func words(_ text: String, source: Language) -> [String] {
     return tokenizer.tokens(for: text.startIndex..<text.endIndex).map { String(text[$0]) }
 }
 
+struct ReaderInput {
+    let source: Language
+    let tokens: [String]
+
+    static func prepare(_ text: String, source: Language? = nil) async -> ReaderInput {
+        let language = source ?? Language.detect(text)
+        return ReaderInput(source: language, tokens: words(text, source: language))
+    }
+}
+
 enum TranslationResult: Equatable {
     case translated(String), generated(String), missing, unsupported, failed
 }
@@ -64,7 +74,7 @@ enum LocalTranslator {
     static func generate(_ text: String, from source: Language, to target: Language) async -> String? {
         guard available, !Task.isCancelled, text.count <= 1000 else { return nil }
         #if HY_MT
-        guard let output = HyMT.shared.generate(text, from: source, to: target) else { return nil }
+        guard let output = await TranslationEngine.shared.translate(text, from: source, to: target) else { return nil }
         return checked(output, original: text)
         #else
         let destination = target == .zh ? "Simplified Chinese" : target.name

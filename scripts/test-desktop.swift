@@ -2,7 +2,11 @@ import Foundation
 
 @main
 struct DesktopTests {
-    static func main() throws {
+    static func main() async throws {
+        let sentence = await ReaderInput.prepare("你在干啥")
+        precondition(sentence.source == .zh && sentence.tokens.joined() == "你在干啥")
+        let manual = await ReaderInput.prepare("I like films.", source: .en)
+        precondition(manual.source == .en && manual.tokens == ["I", "like", "films"])
         precondition(LocalTranslator.checked("你说什么？", original: "What?") != nil)
         let original = "We leave at 8."
         precondition(LocalTranslator.checked("21 Uhr", original: "12 o’clock") == nil)

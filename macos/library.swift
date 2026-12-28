@@ -1,10 +1,38 @@
 import SwiftUI
 import AVFoundation
 
+#if os(iOS)
+// SQLite connection and statements stay on one executor, including the first open.
+actor PhoneIndex {
+    private var db: Lexicon?
+
+    private func database() throws -> Lexicon {
+        if let db { return db }
+        let path = Bundle.main.resourceURL!.appendingPathComponent("dictionary.sqlite").path
+        let opened = try Lexicon(path: path)
+        db = opened
+        return opened
+    }
+
+    func search(_ text: String) throws -> [Match] {
+        try Task.checkCancellation()
+        return try database().search(text)
+    }
+
+    func forms(_ id: Int) throws -> [[String]] {
+        try database().forms(id)
+    }
+}
+#endif
+
 @MainActor
 final class Library: ObservableObject {
+    #if os(iOS)
+    let index = PhoneIndex()
+    #else
     private let lexicon: Lexicon?
-    private let speaker = AVSpeechSynthesizer()
+    #endif
+    private lazy var speaker = AVSpeechSynthesizer()
     @Published var matches: [Match] = []
     @Published var selected: Int?
     @Published var problem = false
@@ -12,12 +40,25 @@ final class Library: ObservableObject {
     @Published var favorites = UserDefaults.standard.stringArray(forKey: "favorites") ?? []
     @Published var voiceMissing = false
 
+    var current: Match? { matches.first { $0.id == selected } }
+
+    #if os(iOS)
+    func warmUp() async {
+        do {
+            for word in ["a", "的", "gehen"] {
+                _ = try await index.search(word)
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            problem = true
+        }
+    }
+    #else
     init() {
         lexicon = try? Lexicon(path: Bundle.main.resourceURL!.appendingPathComponent("dictionary.sqlite").path)
         problem = lexicon == nil
     }
-
-    var current: Match? { matches.first { $0.id == selected } }
 
     func lookup(_ word: String) {
         do {
@@ -29,6 +70,8 @@ final class Library: ObservableObject {
     func forms(_ id: Int) -> [[String]] {
         (try? lexicon?.forms(id)) ?? []
     }
+
+    #endif
 
     func remember(_ word: String) {
         guard !word.isEmpty, word.count <= 64 else { return }
