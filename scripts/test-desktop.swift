@@ -17,6 +17,14 @@ struct DesktopTests {
             let hits = try db.search(text)
             precondition(hits.contains { $0.exact && $0.lemma == lemma }, "Missing \(lemma) for \(text)")
         }
+        for text in ["你在哪", "你在干啥", "你在哪里", "在吗"] {
+            let exact = try db.search(text).contains(where: \.exact)
+            precondition(shouldOpenReader(text, hasExactMatch: exact) == !exact)
+            if text == "你在哪" || text == "你在干啥" { precondition(!exact) }
+        }
+        precondition(!shouldOpenReader("电影", hasExactMatch: true))
+        precondition(!shouldOpenReader("dian", hasExactMatch: false))
+        precondition(shouldOpenReader("Where are you", hasExactMatch: false))
         let verb = try db.search("gehen").first!
         precondition(verb.lemma == "gehen")
         let forms = try db.forms(verb.id)

@@ -98,10 +98,7 @@ private struct PhoneDictionary: View {
             .onChange(of: query) { _, value in
                 token = ""
                 library.lookup(value)
-                reading = !library.matches.contains(where: \.exact) &&
-                    (value.contains(where: \.isWhitespace) ||
-                     value.count > 4 && value.range(of: #"\p{Han}"#, options: .regularExpression) != nil ||
-                     value.last.map { ".!?。！？".contains($0) } == true)
+                reading = shouldOpenReader(value, hasExactMatch: library.matches.contains(where: \.exact))
             }
             .onChange(of: reading) { _, enabled in
                 if !enabled { library.lookup(query) }

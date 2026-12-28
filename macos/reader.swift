@@ -25,6 +25,13 @@ enum Language: String, CaseIterable, Identifiable {
     }
 }
 
+func shouldOpenReader(_ text: String, hasExactMatch: Bool) -> Bool {
+    guard !hasExactMatch else { return false }
+    return text.contains(where: \.isWhitespace)
+        || text.range(of: #"\p{Han}"#, options: .regularExpression) != nil
+        || text.last.map { ".!?。！？".contains($0) } == true
+}
+
 func words(_ text: String, source: Language) -> [String] {
     let tokenizer = NLTokenizer(unit: .word)
     tokenizer.string = text
