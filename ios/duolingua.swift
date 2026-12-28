@@ -5,13 +5,26 @@ struct DuolinguaPhone: App {
     var body: some Scene {
         WindowGroup {
             PhoneDictionary()
-                .tint(.primary)
+
         }
     }
 }
 
 private struct PhoneDictionary: View {
     @StateObject private var library = Library()
+    @Environment(\.colorScheme) private var scheme
+    private var accent: Color {
+        scheme == .dark ? Color(red: 0.65, green: 0.78, blue: 0.72)
+                        : Color(red: 0.26, green: 0.39, blue: 0.35)
+    }
+    private struct Page: Equatable {
+        let query: String
+        let reading: Bool
+        let token: String
+        let entry: Int?
+    }
+    @State private var previous: [Page] = []
+    @State private var editingQuery = false
     @State private var input = ""
     @State private var token = ""
     @State private var reading = false
@@ -25,37 +38,42 @@ private struct PhoneDictionary: View {
             VStack(spacing: 12) {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Word or sentence", text: $input, axis: .vertical)
+                    TextField("Word or sentence", text: Binding(get: { input }, set: edit))
                         .focused($focused)
-                        .lineLimit(1...4)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
-                    if !input.isEmpty {
-                        Button("Clear", systemImage: "xmark.circle.fill") {
-                            input = ""
-                            focused = true
-                        }.labelStyle(.iconOnly).foregroundStyle(.secondary)
-                    }
+                        .submitLabel(.search)
+                        .onSubmit { editingQuery = false; focused = false }
+                    Button("Clear", systemImage: "xmark.circle.fill") {
+                        navigate("")
+                        focused = true
+                    }.labelStyle(.iconOnly).foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
+                        .opacity(input.isEmpty ? 0 : 1).disabled(input.isEmpty)
+                        .accessibilityHidden(input.isEmpty)
                 }
-                .padding(12)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
+                .padding(.leading, 14)
+                .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
                 .padding(.horizontal)
-                if !query.isEmpty {
-                    Picker("Mode", selection: $reading) {
-                        Text("Dictionary").tag(false)
-                        Text("Reader").tag(true)
-                    }.pickerStyle(.segmented).padding(.horizontal)
-                }
-                content
+                Picker("Mode", selection: Binding(get: { reading }, set: switchMode)) {
+                    Text("Dictionary").tag(false)
+                    Text("Reader").tag(true)
+                }.pickerStyle(.segmented).padding(.horizontal).disabled(query.isEmpty)
+                content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .scrollContentBackground(.hidden)
             }
+            .background(Color(uiColor: .systemBackground).overlay(Color.brown.opacity(0.035)))
             .navigationTitle("duolingua")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Sources", systemImage: "info.circle") { showingCredits = true }
+                    Button("Back", systemImage: "chevron.backward", action: back)
+                        .disabled(previous.isEmpty)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    if focused { Button("Done") { focused = false } }
+                    Button("Sources", systemImage: "info.circle") { showingCredits = true }
                 }
             }
             .scrollDismissesKeyboard(.interactively)
@@ -65,9 +83,7 @@ private struct PhoneDictionary: View {
                     ScrollView {
                         if let hit = library.current {
                             Definition(hit: hit, library: library) { word in
-                                showingEntry = false
-                                input = word
-                                reading = false
+                                navigate(word)
                             }.id(hit.id).padding()
                         } else {
                             ContentUnavailableView("No entry for “\(token)”", systemImage: "book.closed")
@@ -95,15 +111,61 @@ private struct PhoneDictionary: View {
                 .presentationDragIndicator(.visible)
             }
             .alert("No installed voice for this language", isPresented: $library.voiceMissing) {}
-            .onChange(of: query) { _, value in
-                token = ""
-                library.lookup(value)
-                reading = shouldOpenReader(value, hasExactMatch: library.matches.contains(where: \.exact))
+            .task(id: query) {
+                do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
+                editingQuery = false
+                if !reading, library.current?.exact == true { library.remember(query) }
             }
-            .onChange(of: reading) { _, enabled in
-                if !enabled { library.lookup(query) }
-            }
+        }.tint(accent)
+    }
+
+    private func checkpoint() {
+        let page = Page(query: query, reading: reading, token: token, entry: showingEntry ? library.selected : nil)
+        if previous.last != page { previous.append(page) }
+        if previous.count > 80 { previous.removeFirst() }
+        editingQuery = false
+    }
+
+    private func back() {
+        guard let page = previous.popLast() else { return }
+        focused = false
+        editingQuery = false
+        input = page.query
+        reading = page.reading
+        token = page.token
+        library.lookup(reading ? token : query)
+        if let id = page.entry {
+            library.selected = id
+            showingEntry = true
         }
+    }
+
+    private func search(_ value: String) {
+        input = value
+        token = ""
+        library.lookup(query)
+        reading = shouldOpenReader(query, hasExactMatch: library.matches.contains(where: \.exact))
+    }
+
+    private func edit(_ value: String) {
+        if !editingQuery { checkpoint() }
+        editingQuery = true
+        search(value)
+    }
+
+    private func navigate(_ word: String) {
+        checkpoint()
+        showingEntry = false
+        focused = false
+        search(word)
+    }
+
+    private func switchMode(_ value: Bool) {
+        guard value != reading else { return }
+        checkpoint()
+        token = ""
+        reading = value
+        library.lookup(query)
     }
 
     @ViewBuilder private var content: some View {
@@ -121,8 +183,8 @@ private struct PhoneDictionary: View {
                         }.foregroundStyle(.secondary)
                     }
                 }
-                Section("Explore") {
-                    shortcuts(["gegangen", "电影", "casa", "beautiful", "Wir haben die Berge gesehen."])
+                Section("Try") {
+                    shortcuts(["gegangen", "电影", "¿Me echas una mano?", "I almost missed the train."])
                 }
             }.listStyle(.plain)
         } else if reading {
@@ -153,11 +215,12 @@ private struct PhoneDictionary: View {
 
     private func shortcuts(_ words: [String]) -> some View {
         ForEach(words, id: \.self) { word in
-            Button(word) { input = word; focused = false }
+            Button(word) { navigate(word) }
         }
     }
 
     private func show(_ word: String, id: Int?) {
+        editingQuery = false
         focused = false
         token = word
         library.selected = id

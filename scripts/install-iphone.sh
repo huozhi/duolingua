@@ -39,7 +39,19 @@ if [ -n "${IPHONE_BUNDLE_ID:-}" ]; then
   set -- "$@" "PRODUCT_BUNDLE_IDENTIFIER=$IPHONE_BUNDLE_ID"
 fi
 derived=.desktop-build/iphone
-xcodebuild -project duolingua.xcodeproj -scheme duolingua -configuration Debug \
+project=duolingua.xcodeproj
+if [ -n "${HY_MT_MODEL:-}" ]; then
+  test "$(basename "$HY_MT_MODEL")" = hy-mt.gguf || { echo "Expected hy-mt.gguf"; exit 1; }
+  archive=.desktop-build/llama-ios.zip
+  if [ ! -f "$archive" ]; then
+    curl -fL --retry 2 -o "$archive" https://github.com/ggml-org/llama.cpp/releases/download/b10809/llama-b10809-xcframework.zip
+  fi
+  echo "d6813b3b6c73728a19f0bc0d1d7cea04ccdb07f9583c1d930c0b38af2377606d  $archive" | shasum -a 256 -c -
+  unzip -oq "$archive" '*/ios-arm64/*' -d .desktop-build/iphone-llama
+  node scripts/iphone-model.mjs
+  project=.desktop-build/duolingua.xcodeproj
+fi
+xcodebuild -project "$project" -scheme duolingua -configuration Debug \
   -derivedDataPath "$derived" -destination "platform=iOS,id=$device" \
   -allowProvisioningUpdates -allowProvisioningDeviceRegistration "$@" build
 app="$derived/Build/Products/Debug-iphoneos/duolingua.app"

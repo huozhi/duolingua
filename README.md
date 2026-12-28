@@ -11,9 +11,9 @@ Paste a sentence or select Reader to split text into clickable words. Choose a s
 language if automatic detection gets it wrong. Grammar labels show possible German
 readings for a form. The reader does not resolve them in context.
 
-Reader prefers the on-device Apple Intelligence language model for up to 1,000
+Standard builds use the on-device Apple Intelligence model for up to 1,000
 characters. Results marked **Local AI** are generated and can contain errors.
-Turn off **Prefer local AI** to compare with installed Apple Translation packs.
+In Reader’s **…** menu, turn off **Prefer local AI** to compare with installed Apple Translation packs.
 Reader also uses those packs for longer inputs, unavailable models, generation
 errors, empty or unchanged output, and changes to the sequence of digits.
 Prepare Apple Intelligence or the language packs in system settings before going offline.
@@ -59,6 +59,20 @@ The homepage and source credits in [pages](pages) are built with
 [devjar](https://github.com/huozhi/devjar). No dependency install is needed.
 Use `npm run dev` to develop, `npm run build` to export static files to `dist/`
 and `npm start` to preview the export. Run `npm test` for dictionary format tests.
+
+## Optional HY-MT builds
+
+For local translation without Apple Intelligence, save the [HY-MT 1.5 1.8B Q4_K_M weights](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF)
+as `.desktop-build/hy-mt.gguf`. This adds about 1.1 GB to each app. The Mac build
+requires Homebrew llama.cpp and ggml. The iPhone installer fetches and verifies
+the llama.cpp b10809 device framework and generates a separate project under
+`.desktop-build` using your local signing settings. Complete the iPhone setup
+below first. Run the corresponding command again for future model-enabled builds.
+
+```sh
+HY_MT_MODEL=.desktop-build/hy-mt.gguf sh scripts/package-desktop.sh
+HY_MT_MODEL=.desktop-build/hy-mt.gguf sh scripts/install-iphone.sh
+```
 
 ## iPhone
 

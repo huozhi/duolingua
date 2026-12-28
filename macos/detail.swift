@@ -91,7 +91,7 @@ struct Reader: View {
     @Binding var token: String
     let library: Library
     @State private var override: Language?
-    @State private var detected = Language.de
+    private var detected: Language { Language.detect(text) }
     @AppStorage("preferLocalModel") private var preferModel = true
     @State private var retry = 0
     @State private var results = [Language: TranslationResult]()
@@ -108,16 +108,14 @@ struct Reader: View {
                 Spacer()
                 Button { retry += 1 } label: { Label("Retry", systemImage: "arrow.clockwise").labelStyle(.iconOnly) }
                     .help("Retry")
-                #if os(macOS)
                 Menu {
                     Toggle("Prefer local AI", isOn: $preferModel)
                 } label: { Image(systemName: "ellipsis.circle") }
+                .accessibilityLabel("Translation settings")
+                #if os(macOS)
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Translation settings")
                 #endif
             }.buttonStyle(.borderless)
-            #if os(iOS)
-            Toggle("Prefer local AI", isOn: $preferModel)
-            #endif
             if preferModel && !LocalTranslator.available {
                 Text("Local model unavailable. Using installed language packs.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -134,7 +132,7 @@ struct Reader: View {
             Divider()
             let targets = Language.allCases.filter { $0 != source }
             let missing = targets.filter { results[$0] == .missing }
-            ForEach(targets.filter { !missing.contains($0) }) { target in
+            ForEach(targets) { target in
                 HStack(alignment: .firstTextBaseline) {
                     Text(target.name).font(.callout.weight(.medium)).foregroundStyle(.secondary).frame(width: 80, alignment: .leading)
                     switch results[target] {
@@ -143,8 +141,8 @@ struct Reader: View {
                     case .translated(let value): Text(value).font(.title3).textSelection(.enabled)
                     case .unsupported: Text("This language pair is unavailable.")
                     case .failed: Text("Offline translation failed.")
-                    case .missing: EmptyView()
-                    case nil: Text("Translating…").foregroundStyle(.secondary)
+                    case .missing: Text("Language pack needed").foregroundStyle(.secondary)
+                    case nil: Text("Translating…").font(.title3).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -159,7 +157,6 @@ struct Reader: View {
                       systemImage: "info.circle").foregroundStyle(.secondary)
             }
         }
-        .onAppear { detected = Language.detect(text) }
         .task(id: source.rawValue + String(retry) + String(preferModel)) {
             results = [:]
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
@@ -168,9 +165,9 @@ struct Reader: View {
                 for target in Language.allCases where target != from {
                     group.addTask { (target, await translate(input, from: from, to: target, preferModel: useModel)) }
                 }
-                for await (language, result) in group {
-                    if !Task.isCancelled { results[language] = result }
-                }
+                var completed = [Language: TranslationResult]()
+                for await (language, result) in group { completed[language] = result }
+                if !Task.isCancelled { results = completed }
             }
         }
     }

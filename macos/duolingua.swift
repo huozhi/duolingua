@@ -43,19 +43,20 @@ struct Workspace: View {
                 Button { focused = true } label: {
                     Image(systemName: "magnifyingglass")
                 }.keyboardShortcut("k")
-                TextField("Search a word or paste a sentence", text: Binding(get: { input }, set: edit), axis: .vertical)
-                    .textFieldStyle(.plain).font(.title3).lineLimit(1...4).focused($focused)
+                TextField("Search a word or paste a sentence", text: Binding(get: { input }, set: edit))
+                    .textFieldStyle(.plain).font(.title3).lineLimit(1).frame(maxWidth: .infinity).focused($focused)
                     .onSubmit { if let hit = library.current { library.remember(hit.label) } }
                     .onKeyPress(.downArrow) { move(1) }
                     .onKeyPress(.upArrow) { move(-1) }
-                if !query.isEmpty {
+                Group {
                     Button { navigate(""); focused = true } label: { Image(systemName: "xmark.circle.fill") }
                     Picker("Mode", selection: Binding(get: { reading }, set: switchMode)) {
                         Text("Dictionary").tag(false)
                         Text("Reader").tag(true)
                     }.labelsHidden().pickerStyle(.segmented).frame(width: 180)
-                }
-            }.buttonStyle(.plain).padding(18)
+                }.disabled(query.isEmpty).opacity(query.isEmpty ? 0 : 1)
+                    .accessibilityHidden(query.isEmpty)
+            }.buttonStyle(.plain).frame(height: 32).padding(.horizontal, 18).padding(.vertical, 14)
             Divider()
             HStack(spacing: 0) {
                 VStack(spacing: 0) {

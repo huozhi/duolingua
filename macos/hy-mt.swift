@@ -1,5 +1,8 @@
 #if HY_MT
 import Foundation
+#if os(iOS)
+import llama
+#endif
 
 // A single context keeps the model warm and serializes the three target languages.
 final class HyMT: @unchecked Sendable {
