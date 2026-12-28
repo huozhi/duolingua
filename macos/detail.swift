@@ -110,7 +110,7 @@ struct Reader: View {
             }
             Toggle("Prefer local AI", isOn: $preferModel)
             if preferModel && !LocalTranslator.available {
-                Text("Apple Intelligence unavailable. Using installed language packs.")
+                Text("Local model unavailable. Using installed language packs.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Text(text).font(.title2).textSelection(.enabled)
@@ -132,7 +132,7 @@ struct Reader: View {
                     case .generated(let value):
                         VStack(alignment: .leading) {
                             Text(value).textSelection(.enabled)
-                            Text("Local AI").font(.caption).foregroundStyle(.secondary)
+                            Text(LocalTranslator.label).font(.caption).foregroundStyle(.secondary)
                         }
                     case .translated(let value): Text(value).textSelection(.enabled)
                     case .unsupported: Text("This language pair is unavailable.")

@@ -77,7 +77,13 @@ struct Workspace: View {
                 Button("Dictionary sources") { credits = true }.buttonStyle(.plain)
             }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 18).padding(.vertical, 9)
         }
-        .onAppear { focused = true }
+        .onAppear {
+            focused = true
+            let args = CommandLine.arguments
+            if input.isEmpty, let index = args.firstIndex(of: "--query"), index + 1 < args.count {
+                input = args[index + 1]
+            }
+        }
         .onChange(of: query) { _, value in
             token = ""
             library.lookup(value)

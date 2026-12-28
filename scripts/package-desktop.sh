@@ -37,7 +37,14 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>
 PLIST
-swiftc -target arm64-apple-macosx26.0 -O -module-cache-path .desktop-build/modules macos/*.swift -o "$app/Contents/MacOS/duolingua"
+set --
+if [ -n "${HY_MT_MODEL:-}" ]; then
+  cp "$HY_MT_MODEL" "$resources/hy-mt.gguf"
+  llama=$(brew --prefix llama.cpp)
+  ggml=$(brew --prefix ggml)
+  set -- -D HY_MT -import-objc-header "$llama/include/llama.h" -I "$ggml/include" -L "$llama/lib" -lllama
+fi
+swiftc "$@" -target arm64-apple-macosx26.0 -O -module-cache-path .desktop-build/modules macos/*.swift -o "$app/Contents/MacOS/duolingua"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
 if [ -d "$dest" ]; then mv "$dest" "$stage/previous.app"; fi

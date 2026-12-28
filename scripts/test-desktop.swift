@@ -3,6 +3,7 @@ import Foundation
 @main
 struct DesktopTests {
     static func main() throws {
+        precondition(LocalTranslator.checked("你说什么？", original: "What?") != nil)
         let original = "We leave at 8."
         precondition(LocalTranslator.checked("21 Uhr", original: "12 o’clock") == nil)
         precondition(LocalTranslator.checked("  我们8点出发。\n", original: original) == "我们8点出发。")
