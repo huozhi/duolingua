@@ -17,7 +17,19 @@ struct Workspace: View {
     @State private var input = ""
     @State private var token = ""
     @State private var reading = false
-    @State private var previous: [String] = []
+    private struct Page: Equatable {
+        let query: String
+        let reading: Bool
+        let token: String
+        let selected: Int?
+    }
+    @State private var previous: [Page] = []
+    @State private var editingQuery = false
+    @Environment(\.colorScheme) private var scheme
+    private var accent: Color {
+        scheme == .dark ? Color(red: 0.65, green: 0.78, blue: 0.72)
+                        : Color(red: 0.26, green: 0.39, blue: 0.35)
+    }
     @State private var credits = false
     @FocusState private var focused: Bool
     private var query: String { input.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -25,20 +37,20 @@ struct Workspace: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                Button { if let last = previous.popLast() { input = last } } label: {
+                Button(action: back) {
                     Image(systemName: "chevron.backward")
-                }.disabled(previous.isEmpty).keyboardShortcut("[")
+                }.disabled(previous.isEmpty && query.isEmpty).keyboardShortcut("[").help("Back (⌘[)")
                 Button { focused = true } label: {
                     Image(systemName: "magnifyingglass")
                 }.keyboardShortcut("k")
-                TextField("Search a word or paste a sentence", text: $input, axis: .vertical)
+                TextField("Search a word or paste a sentence", text: Binding(get: { input }, set: edit), axis: .vertical)
                     .textFieldStyle(.plain).font(.title3).lineLimit(1...4).focused($focused)
                     .onSubmit { if let hit = library.current { library.remember(hit.label) } }
                     .onKeyPress(.downArrow) { move(1) }
                     .onKeyPress(.upArrow) { move(-1) }
                 if !query.isEmpty {
-                    Button { input = ""; focused = true } label: { Image(systemName: "xmark.circle.fill") }
-                    Picker("Mode", selection: $reading) {
+                    Button { navigate(""); focused = true } label: { Image(systemName: "xmark.circle.fill") }
+                    Picker("Mode", selection: Binding(get: { reading }, set: switchMode)) {
                         Text("Dictionary").tag(false)
                         Text("Reader").tag(true)
                     }.labelsHidden().pickerStyle(.segmented).frame(width: 180)
@@ -46,14 +58,20 @@ struct Workspace: View {
             }.buttonStyle(.plain).padding(18)
             Divider()
             HStack(spacing: 0) {
-                sidebar.frame(width: 246).background(.quaternary.opacity(0.35))
+                VStack(spacing: 0) {
+                    sidebar
+                    Button { credits = true } label: {
+                        Label("Dictionary sources", systemImage: "info.circle")
+                            .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                    }.buttonStyle(.plain).foregroundStyle(.secondary).padding(16)
+                }.frame(width: 212).background(accent.opacity(0.055))
                 Divider()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         if reading && !query.isEmpty {
-                            Reader(text: query, token: $token, library: library)
+                            Reader(text: query, token: Binding(get: { token }, set: selectToken), library: library)
                                 .id(query)
-                            Divider()
+                            if !token.isEmpty { Divider() }
                         }
                         if library.problem {
                             Text("The bundled dictionary could not be opened.")
@@ -68,41 +86,24 @@ struct Workspace: View {
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(30)
                 }
             }
-            Divider()
-            HStack {
-                Label("Offline", systemImage: "internaldrive").foregroundStyle(.teal)
-                Spacer()
-                Text("Deutsch   /   English   /   Español   /   中文")
-                Spacer()
-                Button("Dictionary sources") { credits = true }.buttonStyle(.plain)
-            }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 18).padding(.vertical, 9)
         }
+        .background(Color(nsColor: .textBackgroundColor).overlay(Color.brown.opacity(0.035)))
+        .tint(accent)
         .onAppear {
             focused = true
             let args = CommandLine.arguments
             if input.isEmpty, let index = args.firstIndex(of: "--query"), index + 1 < args.count {
-                input = args[index + 1]
+                navigate(args[index + 1])
             }
-        }
-        .onChange(of: query) { _, value in
-            token = ""
-            library.lookup(value)
-            reading = shouldOpenReader(value, hasExactMatch: library.matches.contains(where: \.exact))
-            if reading { library.lookup("") }
-        }
-        .onChange(of: reading) { _, enabled in
-            token = ""
-            library.lookup(enabled ? "" : query)
-        }
-        .onChange(of: token) { _, word in
-            if !word.isEmpty { library.lookup(word); library.remember(word) }
         }
         .onChange(of: library.selected) { _, _ in
             if !focused, let hit = library.current { library.remember(hit.label) }
         }
         .task(id: query) {
             try? await Task.sleep(for: .milliseconds(850))
-            if !Task.isCancelled, !reading, library.current?.exact == true { library.remember(query) }
+            guard !Task.isCancelled else { return }
+            editingQuery = false
+            if !reading, library.current?.exact == true { library.remember(query) }
         }
         .sheet(isPresented: $credits) { Credits() }
         .alert("No installed voice for this language", isPresented: $library.voiceMissing) {}
@@ -111,20 +112,76 @@ struct Workspace: View {
     private func move(_ step: Int) -> KeyPress.Result {
         guard let index = library.matches.firstIndex(where: { $0.id == library.selected }) else { return .ignored }
         let next = index + step
-        if library.matches.indices.contains(next) { library.selected = library.matches[next].id }
+        if library.matches.indices.contains(next) { selectMatch(library.matches[next].id) }
         return .handled
+    }
+
+    private func checkpoint() {
+        let page = Page(query: query, reading: reading, token: token, selected: library.selected)
+        if previous.last != page { previous.append(page) }
+        if previous.count > 80 { previous.removeFirst() }
+        editingQuery = false
+    }
+
+    private func back() {
+        let page = previous.popLast() ?? Page(query: "", reading: false, token: "", selected: nil)
+        editingQuery = false
+        input = page.query
+        reading = page.reading
+        token = page.token
+        library.lookup(reading ? token : query)
+        if let id = page.selected, library.matches.contains(where: { $0.id == id }) {
+            library.selected = id
+        }
+        focused = true
+    }
+
+    private func edit(_ value: String) {
+        if !editingQuery { checkpoint() }
+        editingQuery = true
+        search(value)
+    }
+
+    private func search(_ value: String) {
+        input = value
+        token = ""
+        library.lookup(query)
+        reading = shouldOpenReader(query, hasExactMatch: library.matches.contains(where: \.exact))
+        if reading { library.lookup("") }
+    }
+
+    private func switchMode(_ enabled: Bool) {
+        guard reading != enabled else { return }
+        checkpoint()
+        reading = enabled
+        token = ""
+        library.lookup(enabled ? "" : query)
+    }
+
+    private func selectToken(_ word: String) {
+        guard token != word else { return }
+        checkpoint()
+        token = word
+        library.lookup(word)
+        library.remember(word)
     }
 
     private func navigate(_ word: String) {
         guard word != query else { return }
-        if !query.isEmpty { previous.append(query) }
-        input = word
+        checkpoint()
+        search(word)
         if !reading && !word.contains(where: \.isWhitespace) { library.remember(word) }
+    }
+
+    private func selectMatch(_ id: Int?) {
+        guard let id, id != library.selected, library.matches.contains(where: { $0.id == id }) else { return }
+        checkpoint()
+        library.selected = id
     }
 
     private var sidebar: some View {
         ScrollViewReader { proxy in
-            List(selection: $library.selected) {
+            List(selection: Binding(get: { library.selected }, set: selectMatch)) {
                 if !library.matches.isEmpty {
                     Section("Matches") {
                         ForEach(library.matches) { hit in
@@ -151,7 +208,7 @@ struct Workspace: View {
                             }.foregroundStyle(.secondary)
                         }
                     }
-                    Section("Explore") { shortcuts(["gehen", "schön", "房子", "película", "beautiful"]) }
+
                 }
             }.listStyle(.sidebar).scrollContentBackground(.hidden)
             .onChange(of: library.selected) { _, id in if let id { proxy.scrollTo(id) } }
@@ -168,15 +225,19 @@ struct Workspace: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Image(systemName: "character.book.closed").font(.system(size: 36)).foregroundStyle(.teal)
-            Text("Look up a word").font(.largeTitle.bold())
-            Text("Search German entries by spelling, inflected form, translation or pinyin.")
-                .foregroundStyle(.secondary)
-            ForEach(["gegangen", "电影", "casa", "Ich habe gestern einen schönen Film gesehen."], id: \.self) { text in
+            Text("duolingua").font(.system(size: 36, weight: .medium, design: .serif))
+            Text("Deutsch  ·  English  ·  Español  ·  中文").foregroundStyle(.secondary)
+            Divider().padding(.vertical, 8)
+            ForEach(["gegangen", "电影", "¿Me echas una mano?", "I almost missed the train."], id: \.self) { text in
                 Button { navigate(text) } label: {
-                    Label(text, systemImage: "arrow.up.left").font(.title3)
-                }.buttonStyle(.link)
+                    HStack {
+                        Text(text).font(.title3)
+                        Spacer()
+                        Image(systemName: "arrow.up.left").foregroundStyle(.secondary)
+                    }.contentShape(Rectangle())
+                }.buttonStyle(.plain)
             }
-        }.padding(.top, 40)
+            Label("Offline", systemImage: "internaldrive").font(.caption).foregroundStyle(.secondary).padding(.top)
+        }.frame(maxWidth: 400).padding(.top, 40)
     }
 }

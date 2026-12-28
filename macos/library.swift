@@ -57,19 +57,49 @@ final class Library: ObservableObject {
 
 struct Credits: View {
     @Environment(\.dismiss) private var dismiss
+    private static let sections: [String] = {
+        guard let url = Bundle.main.url(forResource: "credits", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: "\n\n")
+    }()
+
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("Dictionary sources").font(.title2.bold())
-            ScrollView {
-                if let url = Bundle.main.url(forResource: "credits", withExtension: "txt"),
-                   let text = try? String(contentsOf: url, encoding: .utf8) {
-                    Text(text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                }
+        VStack(alignment: .leading, spacing: 20) {
+            HStack {
+                Text("Dictionary sources").font(.title2.weight(.semibold))
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }
-            Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Self.sections.dropFirst(), id: \.self) { section in
+                        let fields = section.components(separatedBy: "\n")
+                        if fields.count == 6, let data = URL(string: fields[3]), let license = URL(string: fields[5]) {
+                            DisclosureGroup {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text(fields[1]).textSelection(.enabled)
+                                    Text(fields[2]).foregroundStyle(.secondary)
+                                    HStack {
+                                        Link("Source data ↗", destination: data)
+                                        Link(fields[4] + " ↗", destination: license)
+                                    }
+                                }.font(.callout).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
+                            } label: {
+                                let name = fields[0].components(separatedBy: " — ").first ?? fields[0]
+                                Text(name.components(separatedBy: ", ").first ?? name).font(.headline)
+                            }
+                        } else {
+                            Text(section).textSelection(.enabled)
+                        }
+                        Divider()
+                    }
+                    Text(Self.sections.first ?? "Source information unavailable.")
+                        .font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
         }.padding(24)
         #if os(macOS)
-        .frame(width: 540, height: 460)
+        .frame(width: 440, height: 360)
         #endif
     }
 }

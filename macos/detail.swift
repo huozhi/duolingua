@@ -12,7 +12,7 @@ struct Definition: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 17) {
             if hit.language != "de" {
-                Text("German entry matching “\(hit.label)” • Glosses may cover several senses.")
+                Text("German entry for “\(hit.label)”")
                     .font(.callout).foregroundStyle(.secondary)
             }
             HStack {
@@ -57,7 +57,7 @@ struct Definition: View {
     @ViewBuilder private func glosses(_ language: Language, _ field: String) -> some View {
         if !field.isEmpty {
             HStack(alignment: .firstTextBaseline, spacing: 18) {
-                Text(language.name).font(.headline).foregroundStyle(.teal).frame(width: 72, alignment: .leading)
+                Text(language.name).font(.callout.weight(.medium)).foregroundStyle(.secondary).frame(width: 72, alignment: .leading)
                 VStack(alignment: .leading, spacing: 8) {
                     let items = field.split(separator: ";")
                     ForEach(items.indices, id: \.self) { i in
@@ -106,19 +106,28 @@ struct Reader: View {
                 }.pickerStyle(.menu)
                 Button { library.speak(text, source.rawValue) } label: { Image(systemName: "speaker.wave.2") }
                 Spacer()
-                Button("Retry") { retry += 1 }
-            }
+                Button { retry += 1 } label: { Label("Retry", systemImage: "arrow.clockwise").labelStyle(.iconOnly) }
+                    .help("Retry")
+                #if os(macOS)
+                Menu {
+                    Toggle("Prefer local AI", isOn: $preferModel)
+                } label: { Image(systemName: "ellipsis.circle") }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Translation settings")
+                #endif
+            }.buttonStyle(.borderless)
+            #if os(iOS)
             Toggle("Prefer local AI", isOn: $preferModel)
+            #endif
             if preferModel && !LocalTranslator.available {
                 Text("Local model unavailable. Using installed language packs.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Text(text).font(.title2).textSelection(.enabled)
+            Text(text).font(.system(size: 25, weight: .medium, design: .serif)).textSelection(.enabled)
             let tokens = words(text, source: source)
             Wrap {
                 ForEach(tokens.indices, id: \.self) { index in
                     Button(tokens[index]) { token = tokens[index] }
-                        .tint(token == tokens[index] ? .teal : .secondary)
+                        .tint(token == tokens[index] ? Color.accentColor : .secondary)
                         .buttonStyle(.bordered)
                 }
             }
@@ -127,20 +136,22 @@ struct Reader: View {
             let missing = targets.filter { results[$0] == .missing }
             ForEach(targets.filter { !missing.contains($0) }) { target in
                 HStack(alignment: .firstTextBaseline) {
-                    Text(target.name).font(.headline).foregroundStyle(.teal).frame(width: 80, alignment: .leading)
+                    Text(target.name).font(.callout.weight(.medium)).foregroundStyle(.secondary).frame(width: 80, alignment: .leading)
                     switch results[target] {
                     case .generated(let value):
-                        VStack(alignment: .leading) {
-                            Text(value).textSelection(.enabled)
-                            Text(LocalTranslator.label).font(.caption).foregroundStyle(.secondary)
-                        }
-                    case .translated(let value): Text(value).textSelection(.enabled)
+                        Text(value).font(.title3).textSelection(.enabled)
+                    case .translated(let value): Text(value).font(.title3).textSelection(.enabled)
                     case .unsupported: Text("This language pair is unavailable.")
                     case .failed: Text("Offline translation failed.")
                     case .missing: EmptyView()
                     case nil: Text("Translating…").foregroundStyle(.secondary)
                     }
                 }
+            }
+            let generated = targets.filter { if case .generated = results[$0] { return true }; return false }
+            if !generated.isEmpty {
+                let names = generated.count == targets.count ? "" : " · " + generated.map(\.name).joined(separator: ", ")
+                Text("Offline · " + LocalTranslator.label + names).font(.caption).foregroundStyle(.secondary)
             }
             if !missing.isEmpty {
                 let names = ([source] + missing).map(\.name).joined(separator: ", ")
