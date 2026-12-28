@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   iphone:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.0.0
