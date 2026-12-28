@@ -92,6 +92,7 @@ struct Reader: View {
     let library: Library
     @State private var override: Language?
     @State private var detected = Language.de
+    @AppStorage("preferLocalModel") private var preferModel = true
     @State private var retry = 0
     @State private var results = [Language: TranslationResult]()
     private var source: Language { override ?? detected }
@@ -106,6 +107,11 @@ struct Reader: View {
                 Button { library.speak(text, source.rawValue) } label: { Image(systemName: "speaker.wave.2") }
                 Spacer()
                 Button("Retry") { retry += 1 }
+            }
+            Toggle("Prefer local AI", isOn: $preferModel)
+            if preferModel && !LocalTranslator.available {
+                Text("Apple Intelligence unavailable. Using installed language packs.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Text(text).font(.title2).textSelection(.enabled)
             let tokens = words(text, source: source)
@@ -123,6 +129,11 @@ struct Reader: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(target.name).font(.headline).foregroundStyle(.teal).frame(width: 80, alignment: .leading)
                     switch results[target] {
+                    case .generated(let value):
+                        VStack(alignment: .leading) {
+                            Text(value).textSelection(.enabled)
+                            Text("Local AI").font(.caption).foregroundStyle(.secondary)
+                        }
                     case .translated(let value): Text(value).textSelection(.enabled)
                     case .unsupported: Text("This language pair is unavailable.")
                     case .failed: Text("Offline translation failed.")
@@ -138,13 +149,13 @@ struct Reader: View {
             }
         }
         .onAppear { detected = Language.detect(text) }
-        .task(id: source.rawValue + String(retry)) {
+        .task(id: source.rawValue + String(retry) + String(preferModel)) {
             results = [:]
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
-            let from = source, input = text
+            let from = source, input = text, useModel = preferModel
             await withTaskGroup(of: (Language, TranslationResult).self) { group in
                 for target in Language.allCases where target != from {
-                    group.addTask { (target, await translate(input, from: from, to: target)) }
+                    group.addTask { (target, await translate(input, from: from, to: target, preferModel: useModel)) }
                 }
                 for await (language, result) in group {
                     if !Task.isCancelled { results[language] = result }

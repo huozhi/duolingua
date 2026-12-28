@@ -3,6 +3,12 @@ import Foundation
 @main
 struct DesktopTests {
     static func main() throws {
+        let original = "We leave at 8."
+        precondition(LocalTranslator.checked("21 Uhr", original: "12 o’clock") == nil)
+        precondition(LocalTranslator.checked("  我们8点出发。\n", original: original) == "我们8点出发。")
+        for invalid in [" ", original, "我们9点出发。", "我们出发。", "我们88点出发。"] {
+            precondition(LocalTranslator.checked(invalid, original: original) == nil)
+        }
         let db = try Lexicon(path: CommandLine.arguments[1])
         for (text, lemma) in [("gehen","gehen"), ("ging","gehen"), ("gegangen","gehen"),
                               ("schönen","schön"), ("beautiful","schön"), ("casa","Haus"),

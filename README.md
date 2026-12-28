@@ -11,8 +11,12 @@ Paste a sentence or select Reader to split text into clickable words. Choose a s
 language if automatic detection gets it wrong. Grammar labels show possible German
 readings for a form. The reader does not resolve them in context.
 
-Sentence translation uses only installed Apple Translation language pairs. Prepare
-languages in macOS Language & Region settings before going offline, then choose Retry.
+Reader prefers the on-device Apple Intelligence language model for up to 1,000
+characters. Results marked **Local AI** are generated and can contain errors.
+Turn off **Prefer local AI** to compare with installed Apple Translation packs.
+Reader also uses those packs for longer inputs, unavailable models, generation
+errors, empty or unchanged output, and changes to the sequence of digits.
+Prepare Apple Intelligence or the language packs in system settings before going offline.
 The app has no model downloader or cloud fallback. Pronunciation uses installed voices.
 Saved entries and recent lookups stay in local preferences. Clear history in the sidebar.
 
