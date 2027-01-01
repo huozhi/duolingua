@@ -32,6 +32,7 @@ final class Library: ObservableObject {
     #else
     private let lexicon: Lexicon?
     #endif
+    var wordCache = WordCache()
     private lazy var speaker = AVSpeechSynthesizer()
     @Published var matches: [Match] = []
     @Published var selected: Int?

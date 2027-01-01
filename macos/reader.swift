@@ -26,10 +26,31 @@ enum Language: String, CaseIterable, Identifiable {
 }
 
 func shouldOpenReader(_ text: String, hasExactMatch: Bool) -> Bool {
-    guard !hasExactMatch else { return false }
-    return text.contains(where: \.isWhitespace)
-        || text.range(of: #"\p{Han}"#, options: .regularExpression) != nil
-        || text.last.map { ".!?。！？".contains($0) } == true
+    !hasExactMatch && text.contains(where: \.isLetter)
+}
+
+// Session-only cache. Don't store sentences, errors, or language-pack fallbacks.
+struct WordCache {
+    struct Key: Hashable {
+        let text: String
+        let source: Language
+    }
+    private var entries: [Key: [Language: TranslationResult]] = [:]
+    private var order: [Key] = []
+
+    subscript(key: Key) -> [Language: TranslationResult]? { entries[key] }
+
+    mutating func save(_ results: [Language: TranslationResult], for key: Key) {
+        guard key.text.count <= 64, !key.text.contains(where: \.isWhitespace),
+              Language.allCases.allSatisfy({ language in
+                  if language == key.source { return true }
+                  if case .generated = results[language] { return true }
+                  return false
+              }) else { return }
+        if entries[key] == nil { order.append(key) }
+        entries[key] = results
+        if order.count > 128 { entries.removeValue(forKey: order.removeFirst()) }
+    }
 }
 
 func words(_ text: String, source: Language) -> [String] {

@@ -184,11 +184,13 @@ struct Reader: View {
             #else
             let tokens = words(text, source: source)
             #endif
-            Wrap {
-                ForEach(tokens.indices, id: \.self) { index in
-                    Button(tokens[index]) { token = tokens[index] }
-                        .tint(token == tokens[index] ? Color.accentColor : .secondary)
-                        .buttonStyle(.bordered)
+            if tokens.count != 1 || tokens.first != text {
+                Wrap {
+                    ForEach(tokens.indices, id: \.self) { index in
+                        Button(tokens[index]) { token = tokens[index] }
+                            .tint(token == tokens[index] ? Color.accentColor : .secondary)
+                            .buttonStyle(.bordered)
+                    }
                 }
             }
             Divider()
@@ -228,7 +230,17 @@ struct Reader: View {
                 manualTokens = analysis.tokens
             } else { manualTokens = nil }
             #endif
-            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+            let key = WordCache.Key(text: text, source: source)
+            if preferModel, retry == 0, let saved = library.wordCache[key] {
+                results = saved
+                return
+            }
+            // Avoid generating a translation for every partial word while typing.
+            let delay = text.allSatisfy(\.isLetter) && source != .zh ? 320 : 100
+            do { try await Task.sleep(for: .milliseconds(delay)) } catch { return }
+            defer {
+                if preferModel && !Task.isCancelled { library.wordCache.save(results, for: key) }
+            }
             let from = source, input = text, useModel = preferModel
             #if os(iOS) && HY_MT
             // One model context decodes one language at a time. Append below

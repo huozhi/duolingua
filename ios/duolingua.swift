@@ -251,6 +251,15 @@ private struct PhoneDictionary: View {
             }.listStyle(.plain)
         } else if reading, let prepared {
             ScrollView {
+                if token.isEmpty && !library.matches.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            ForEach(library.matches) { hit in
+                                Button(hit.label) { navigate(hit.label) }
+                            }
+                        }.padding(.horizontal)
+                    }
+                }
                 Reader(text: displayed, token: Binding(get: { token }, set: openToken),
                        library: library, prepared: prepared).id(displayed).padding()
             }

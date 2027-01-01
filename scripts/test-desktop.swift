@@ -27,7 +27,22 @@ struct DesktopTests {
             if text == "你在哪" || text == "你在干啥" { precondition(!exact) }
         }
         precondition(!shouldOpenReader("电影", hasExactMatch: true))
-        precondition(!shouldOpenReader("dian", hasExactMatch: false))
+        for word in ["whatever", "Whatever", "irgendjemand", "desafortunadamente", "人工智能"] {
+            precondition(shouldOpenReader(word, hasExactMatch: false))
+        }
+        for word in ["", "123", "?!", " "] {
+            precondition(!shouldOpenReader(word, hasExactMatch: false))
+        }
+        let whatever = try db.search("whatever")
+        precondition(whatever.contains(where: \.exact) || shouldOpenReader("whatever", hasExactMatch: false))
+        var cache = WordCache()
+        let key = WordCache.Key(text: "whatever", source: .en)
+        var output: [Language: TranslationResult] = [.es: .generated("Lo que sea"), .zh: .generated("无论什么"), .de: .failed]
+        cache.save(output, for: key)
+        precondition(cache[key] == nil)
+        output[.de] = .generated("Was auch immer")
+        cache.save(output, for: key)
+        precondition(cache[key] == output && cache[.init(text: "whatever", source: .de)] == nil)
         precondition(shouldOpenReader("Where are you", hasExactMatch: false))
         let verb = try db.search("gehen").first!
         precondition(verb.lemma == "gehen")

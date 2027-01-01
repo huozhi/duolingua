@@ -111,6 +111,10 @@ struct Workspace: View {
     }
 
     private func move(_ step: Int) -> KeyPress.Result {
+        if library.selected == nil, step > 0, let first = library.matches.first {
+            selectMatch(first.id)
+            return .handled
+        }
         guard let index = library.matches.firstIndex(where: { $0.id == library.selected }) else { return .ignored }
         let next = index + step
         if library.matches.indices.contains(next) { selectMatch(library.matches[next].id) }
@@ -130,7 +134,8 @@ struct Workspace: View {
         input = page.query
         reading = page.reading
         token = page.token
-        library.lookup(reading ? token : query)
+        library.lookup(reading && !token.isEmpty ? token : query)
+        if reading && token.isEmpty { library.selected = nil }
         if let id = page.selected, library.matches.contains(where: { $0.id == id }) {
             library.selected = id
         }
@@ -148,7 +153,7 @@ struct Workspace: View {
         token = ""
         library.lookup(query)
         reading = shouldOpenReader(query, hasExactMatch: library.matches.contains(where: \.exact))
-        if reading { library.lookup("") }
+        if reading { library.selected = nil }
     }
 
     private func switchMode(_ enabled: Bool) {
@@ -156,7 +161,8 @@ struct Workspace: View {
         checkpoint()
         reading = enabled
         token = ""
-        library.lookup(enabled ? "" : query)
+        library.lookup(query)
+        if enabled { library.selected = nil }
     }
 
     private func selectToken(_ word: String) {
@@ -177,6 +183,7 @@ struct Workspace: View {
     private func selectMatch(_ id: Int?) {
         guard let id, id != library.selected, library.matches.contains(where: { $0.id == id }) else { return }
         checkpoint()
+        if token.isEmpty { reading = false }
         library.selected = id
     }
 
