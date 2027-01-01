@@ -1,24 +1,12 @@
 #if HY_MT
 import Foundation
-#if os(iOS)
-import llama
-#endif
 
 // Waiting requests suspend instead of tying up Swift worker threads on a lock.
 actor TranslationEngine {
     static let shared = TranslationEngine()
-    private var started = false
-
-    func warmUp() {
-        guard !started, !Task.isCancelled else { return }
-        started = true
-        // Exercise both prompt evaluation and single-token Metal kernels.
-        _ = HyMT.shared.generate("Hello", from: .en, to: .zh, limit: 2)
-    }
 
     func translate(_ text: String, from source: Language, to target: Language) -> String? {
         guard !Task.isCancelled else { return nil }
-        started = true
         return HyMT.shared.generate(text, from: source, to: target)
     }
 }
@@ -78,7 +66,7 @@ final class HyMT: @unchecked Sendable {
         return "<｜hy_begin▁of▁sentence｜><｜hy_User｜>\(instruction)\n\n\(text)<｜hy_Assistant｜>"
     }
 
-    func generate(_ text: String, from source: Language, to target: Language, limit: Int = 1536) -> String? {
+    func generate(_ text: String, from source: Language, to target: Language) -> String? {
         lock.lock()
         defer { lock.unlock() }
         guard !stopped, !Task.isCancelled, !text.contains("<｜hy_"), load(), let model, let context,
@@ -93,7 +81,7 @@ final class HyMT: @unchecked Sendable {
         var output = [UInt8]()
         var piece = [CChar](repeating: 0, count: 512)
         var size = count
-        for _ in 0..<min(limit, 2048 - Int(count)) {
+        for _ in 0..<min(1536, 2048 - Int(count)) {
             guard !Task.isCancelled else { return nil }
             let status = tokens.withUnsafeMutableBufferPointer {
                 llama_decode(context, llama_batch_get_one($0.baseAddress, size))

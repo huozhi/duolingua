@@ -1,16 +1,10 @@
 import SwiftUI
-#if os(iOS)
-import UIKit
-#endif
 
 struct Definition: View {
     let hit: Match
     @ObservedObject var library: Library
     let navigate: (String) -> Void
     @State private var expanded = false
-    #if os(iOS)
-    @State private var forms: [[String]] = []
-    #endif
 
     var body: some View {
         VStack(alignment: .leading, spacing: 17) {
@@ -42,9 +36,7 @@ struct Definition: View {
             Divider()
             DisclosureGroup("German forms", isExpanded: $expanded) {
                 if expanded {
-                    #if os(macOS)
                     let forms = library.forms(hit.id)
-                    #endif
                     if forms.isEmpty { Text("No forms listed.") }
                     ForEach(forms.indices, id: \.self) { i in
                         HStack(alignment: .firstTextBaseline) {
@@ -57,12 +49,6 @@ struct Definition: View {
                 }
             }
         }
-        #if os(iOS)
-        .task(id: expanded) {
-            guard expanded else { return }
-            forms = (try? await library.index.forms(hit.id)) ?? []
-        }
-        #endif
     }
 
     @ViewBuilder private func glosses(_ language: Language, _ field: String) -> some View {
@@ -82,12 +68,8 @@ struct Definition: View {
                             }.buttonStyle(.borderless)
                         }.contextMenu {
                             Button("Copy") {
-                                #if os(iOS)
-                                UIPasteboard.general.string = parts[0]
-                                #else
                                 NSPasteboard.general.clearContents()
                                 NSPasteboard.general.setString(parts[0], forType: .string)
-                                #endif
                             }
                         }
                     }
@@ -102,13 +84,7 @@ struct Reader: View {
     @Binding var token: String
     let library: Library
     @State private var override: Language?
-    #if os(iOS)
-    let prepared: ReaderInput
-    private var detected: Language { prepared.source }
-    @State private var manualTokens: [String]?
-    #else
     private var detected: Language { Language.detect(text) }
-    #endif
     @AppStorage("preferLocalModel") private var preferModel = true
     @State private var retry = 0
     @State private var results = [Language: TranslationResult]()
@@ -124,38 +100,6 @@ struct Reader: View {
     private var loading: Bool { results.count < Language.allCases.count - 1 }
 
     @ViewBuilder private var controls: some View {
-        #if os(iOS)
-        HStack(spacing: 0) {
-            Menu {
-                languages.pickerStyle(.inline)
-            } label: {
-                HStack(spacing: 5) {
-                    ViewThatFits(in: .horizontal) {
-                        Text(override?.name ?? "Auto · " + detected.name).fixedSize()
-                        Text(source.name).fixedSize()
-                        Text(source.rawValue.uppercased())
-                    }
-                    Image(systemName: "chevron.down").font(.caption)
-                }
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-            }.accessibilityLabel("From").accessibilityValue(override?.name ?? "Auto · " + detected.name)
-            ProgressView().controlSize(.small).frame(width: 28).opacity(loading ? 1 : 0)
-                .accessibilityHidden(!loading)
-            Button { library.speak(text, source.rawValue) } label: {
-                Image(systemName: "speaker.wave.2").frame(width: 44, height: 44)
-            }.accessibilityLabel("Read aloud")
-            Button { retry += 1 } label: {
-                Image(systemName: "arrow.clockwise").frame(width: 44, height: 44)
-            }.accessibilityLabel("Retry")
-            Menu {
-                Toggle("Prefer local AI", isOn: $preferModel)
-            } label: {
-                Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
-            }.accessibilityLabel("Translation settings")
-        }.font(.body).foregroundStyle(.tint).buttonStyle(.plain)
-        #else
         HStack {
             languages.pickerStyle(.menu)
             Button { library.speak(text, source.rawValue) } label: { Image(systemName: "speaker.wave.2") }
@@ -168,7 +112,6 @@ struct Reader: View {
             } label: { Image(systemName: "ellipsis.circle") }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Translation settings")
         }.buttonStyle(.borderless)
-        #endif
     }
 
     var body: some View {
@@ -179,11 +122,7 @@ struct Reader: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Text(text).font(.system(size: 25, weight: .medium, design: .serif)).textSelection(.enabled)
-            #if os(iOS)
-            let tokens = manualTokens ?? prepared.tokens
-            #else
             let tokens = words(text, source: source)
-            #endif
             if tokens.count != 1 || tokens.first != text {
                 Wrap {
                     ForEach(tokens.indices, id: \.self) { index in
@@ -223,13 +162,6 @@ struct Reader: View {
         }
         .task(id: source.rawValue + String(retry) + String(preferModel)) {
             results = [:]
-            #if os(iOS)
-            if source != detected {
-                let analysis = await ReaderInput.prepare(text, source: source)
-                guard !Task.isCancelled else { return }
-                manualTokens = analysis.tokens
-            } else { manualTokens = nil }
-            #endif
             let key = WordCache.Key(text: text, source: source)
             if preferModel, retry == 0, let saved = library.wordCache[key] {
                 results = saved
@@ -242,19 +174,6 @@ struct Reader: View {
                 if preferModel && !Task.isCancelled { library.wordCache.save(results, for: key) }
             }
             let from = source, input = text, useModel = preferModel
-            #if os(iOS) && HY_MT
-            // One model context decodes one language at a time. Append below
-            // existing results so the first translation stays in place.
-            if useModel {
-                for target in Language.allCases where target != from {
-                    guard !Task.isCancelled else { return }
-                    let value = await translate(input, from: from, to: target, preferModel: true)
-                    guard !Task.isCancelled else { return }
-                    results[target] = value
-                }
-                return
-            }
-            #endif
             await withTaskGroup(of: (Language, TranslationResult).self) { group in
                 for target in Language.allCases where target != from {
                     group.addTask { (target, await translate(input, from: from, to: target, preferModel: useModel)) }

@@ -60,16 +60,6 @@ func words(_ text: String, source: Language) -> [String] {
     return tokenizer.tokens(for: text.startIndex..<text.endIndex).map { String(text[$0]) }
 }
 
-struct ReaderInput {
-    let source: Language
-    let tokens: [String]
-
-    static func prepare(_ text: String, source: Language? = nil) async -> ReaderInput {
-        let language = source ?? Language.detect(text)
-        return ReaderInput(source: language, tokens: words(text, source: language))
-    }
-}
-
 enum TranslationResult: Equatable {
     case translated(String), generated(String), missing, unsupported, failed
 }

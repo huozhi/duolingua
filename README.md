@@ -63,41 +63,15 @@ and `npm start` to preview the export. Run `npm test` for dictionary format test
 ## Optional HY-MT builds
 
 For local translation without Apple Intelligence, save the [HY-MT 1.5 1.8B Q4_K_M weights](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF)
-as `.desktop-build/hy-mt.gguf`. This adds about 1.1 GB to each app. The Mac build
-requires Homebrew llama.cpp and ggml. The iPhone installer fetches and verifies
-the llama.cpp b10809 device framework and generates a separate project under
-`.desktop-build` using your local signing settings. Complete the iPhone setup
-below first. Run the corresponding command again for future model-enabled builds.
+as `.desktop-build/hy-mt.gguf`. This adds about 1.1 GB to Tria and requires Homebrew llama.cpp and ggml.
 
-```sh
-HY_MT_MODEL=.desktop-build/hy-mt.gguf sh scripts/package-desktop.sh
-HY_MT_MODEL=.desktop-build/hy-mt.gguf sh scripts/install-iphone.sh
-```
+## Update the local Mac app
 
-## iPhone
+Run `npm run app` from the checkout to build, test, install and reopen
+`~/Applications/tria.app`. This replaces the local build even when the version
+number stays the same. It uses `.desktop-build/hy-mt.gguf` when available,
+or reuses the installed model. Set `HY_MT_MODEL` to choose another file.
+For a build without installation, use `npm run desktop:pack`.
 
-The native iPhone app uses iOS 26 or later and the same offline dictionary as the Mac app.
-Install full Xcode with iOS support and sign in to Xcode with your Apple Account.
-Connect an unlocked iPhone, trust the Mac and enable Developer Mode when prompted.
-
-From the repository root with Node.js 22.18+ or 24+ installed, run
-
-```sh
-sh scripts/install-iphone.sh
-```
-
-The first run builds the local resources and opens the project if no signing team is set.
-Select the duolingua target, open Signing & Capabilities, choose your Personal Team,
-select the iPhone as the run destination and press ⌘R. If the bundle ID is taken,
-choose a unique one and keep it for subsequent installs. Keep signing changes local.
-
-If the iPhone reports **Untrusted Developer**, keep it online and open Settings →
-General → VPN & Device Management → Developer App. Verify that the account is
-your own and Tria is listed before tapping Trust. Follow the prompts and
-launch Tria from the Home Screen. You do not need to reinstall it.
-
-Run the script again to refresh the installation. For a command-line build without
-editing the project, set `DEVELOPMENT_TEAM` and optionally `IPHONE_BUNDLE_ID`.
-If multiple phones are connected, set `IPHONE_UDID` to the intended phone.
-The script uses Xcode automatic provisioning and installs only on the selected device.
-[Free Personal Team profiles expire after seven days](https://developer.apple.com/help/account/basics/about-your-developer-account).
+The [iPhone version](https://github.com/huozhi/tria/tree/archive/ios) is archived.
+Its source, Xcode project and installation instructions remain on that branch.
